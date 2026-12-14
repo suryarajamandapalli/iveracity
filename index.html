@@ -32,7 +32,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
 /* Hallmark · v2.0.0 · redesign: full · theme: custom (rayden-inspired industrial editorial) · posture: restrained · hero: Stage (dark bookend) */
 /* Critique · replaced AI navy-teal gradients, glowing eyebrow dots, italic accented heading, rounded card soup, and fake browser chrome with crisp 2px architectural geometry, hairline-ruled porcelain canvas, light-weight Outfit display scale, obsidian bookends, and a live telemetry panel. */
@@ -750,7 +749,8 @@ header.scrolled .mobile-menu a {
 }
 
 .hero > .wrap {
-  pointer-events: none;
+  position: relative;
+  z-index: 2;
 }
 
 .hero-layout {
@@ -2080,7 +2080,8 @@ footer {
 @media (max-width: 1024px) {
   .wrap, .nav { padding-left: var(--space-lg); padding-right: var(--space-lg); }
   .hero > .wrap {
-  pointer-events: none;
+  position: relative;
+  z-index: 2;
 }
 
 .hero-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
@@ -2156,6 +2157,24 @@ footer {
   .form-grid { grid-template-columns: minmax(0, 1fr); }
   .contact-form { padding: var(--space-lg); }
 }
+
+.hero-grid-subtle {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--bookend-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bookend-grid) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 75% 70% at 72% 35%, var(--bookend) 15%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 72% 35%, var(--bookend) 15%, transparent 80%);
+  pointer-events: none;
+}
+.hero-layout-clean {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+}
+
 </style>
 </head>
 <body>
@@ -2221,6 +2240,7 @@ footer {
       <a href="#verticals">Solutions</a>
       <a href="#parameters">Monitoring</a>
       <a href="#dashboard">Dashboard</a>
+      <a href="projects.html">Projects</a>
       <a href="#how">How it works</a>
       <a href="#pricing">Pricing</a>
     </div>
@@ -2237,6 +2257,7 @@ footer {
     <a href="#verticals">Solutions</a>
     <a href="#parameters">Monitoring</a>
     <a href="#dashboard">Dashboard</a>
+    <a href="projects.html">Projects</a>
     <a href="#how">How it works</a>
     <a href="#pricing">Pricing</a>
     <a href="#contact">Contact</a>
@@ -2251,38 +2272,18 @@ footer {
 
   <!-- ================= HERO ================= -->
   <section class="hero">
-    <div id="heroMap" class="hero-bg-map" aria-hidden="true"></div>
-    <div class="hero-vignette" aria-hidden="true"></div>
+    <div class="hero-grid-subtle" aria-hidden="true"></div>
     <div class="wrap">
-      <div class="hero-layout">
+      <div class="hero-layout-clean">
         <div class="hero-text">
           <div class="hero-rule" aria-hidden="true"></div>
           <h1>Real-time monitoring for every fleet.</h1>
           <p class="hero-lead">Live GPS location, fuel, engine health, tyre pressure, and instant alerts on one dashboard.</p>
           <div class="hero-actions">
             <a href="#contact" class="btn btn-hero-primary">Book a live demo</a>
-            <a href="#dashboard" class="btn btn-hero-ghost">Explore the dashboard</a>
+            <a href="projects.html" class="btn btn-hero-ghost">View live projects</a>
           </div>
         </div>
-      </div>
-    </div>
-
-    <div class="hero-hud">
-      <aside class="telemetry-panel" aria-label="Sample vehicle telemetry readout">
-        <div class="tp-head">
-          <span class="tp-id-line">VID-TRK-0014 <span id="heroLocationLabel" style="color:var(--accent-bright);">4.1 / 9.2 km</span></span>
-          <span class="tp-status">Live</span>
-        </div>
-        <dl class="tp-grid">
-          <div class="tp-cell"><dt>Speed</dt><dd id="heroSpeed">42 km/h</dd></div>
-          <div class="tp-cell"><dt>Fuel</dt><dd class="ok">78%</dd></div>
-          <div class="tp-cell"><dt>Engine</dt><dd class="ok">Normal</dd></div>
-          <div class="tp-cell"><dt>Tyre</dt><dd class="warn">Low: T3</dd></div>
-        </dl>
-      </aside>
-      <div class="hero-map-zoom" aria-label="Map zoom controls">
-        <button type="button" id="heroZoomIn" aria-label="Zoom in on vehicle">+</button>
-        <button type="button" id="heroZoomOut" aria-label="Zoom out from vehicle">−</button>
       </div>
     </div>
   </section>
@@ -2709,6 +2710,7 @@ footer {
           <li><a href="#verticals">Industries we serve</a></li>
           <li><a href="#parameters">Monitoring parameters</a></li>
           <li><a href="#dashboard">Dashboard</a></li>
+          <li><a href="projects.html">Projects</a></li>
         </ul>
       </div>
 
@@ -2758,7 +2760,6 @@ footer {
   </div>
 </footer>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 // ---- Preloader fade-out (never blocks longer than 1.2s) ----
 (function initPreloader() {
@@ -2777,234 +2778,6 @@ footer {
     : new Promise((r) => window.addEventListener('load', r, { once: true }));
   Promise.all([minDelay, onLoad]).then(hide);
   setTimeout(hide, 1250);
-})();
-
-// ---- Hero real-life Hyderabad telemetry map (Leaflet + OSM + real OSRM road route) ----
-(function initHeroMap() {
-  const mapEl = document.getElementById('heroMap');
-  if (!mapEl || typeof L === 'undefined') return;
-
-  // Real road-snapped driving geometry: Tolichowki Hub -> HITEC City (9.4 km via OSRM)
-  const allCoords = [[17.39822, 78.41476], [17.3981, 78.41409], [17.39865, 78.41422], [17.39861, 78.41485], [17.39877, 78.41541], [17.39919, 78.41506], [17.39963, 78.4145], [17.40002, 78.41405], [17.40077, 78.41318], [17.40175, 78.41226], [17.40235, 78.41115], [17.40281, 78.41023], [17.40318, 78.40945], [17.40346, 78.40886], [17.40386, 78.40783], [17.40428, 78.40697], [17.40466, 78.40617], [17.40491, 78.40568], [17.40547, 78.40453], [17.40583, 78.4038], [17.40629, 78.40315], [17.40669, 78.40281], [17.40703, 78.40235], [17.40743, 78.40158], [17.40795, 78.40077], [17.40788, 78.40129], [17.40868, 78.40179], [17.40922, 78.40213], [17.4099, 78.40251], [17.41057, 78.40288], [17.41112, 78.40321], [17.41173, 78.40349], [17.4122, 78.40368], [17.41284, 78.40402], [17.41394, 78.40425], [17.41408, 78.40477], [17.41401, 78.40547], [17.41396, 78.40626], [17.41396, 78.40686], [17.41405, 78.40755], [17.41422, 78.40814], [17.41458, 78.40863], [17.41503, 78.40899], [17.41539, 78.40934], [17.41571, 78.40992], [17.41648, 78.41035], [17.41694, 78.41061], [17.4176, 78.41103], [17.41825, 78.41144], [17.41869, 78.41173], [17.41907, 78.41212], [17.41954, 78.4124], [17.42, 78.41211], [17.42054, 78.41152], [17.42098, 78.41102], [17.42146, 78.41079], [17.42203, 78.41096], [17.42261, 78.41114], [17.42314, 78.41147], [17.42335, 78.412], [17.42354, 78.41255], [17.42376, 78.41305], [17.42452, 78.41354], [17.42517, 78.41425], [17.42563, 78.41456], [17.42626, 78.41508], [17.42693, 78.41498], [17.428, 78.4139], [17.42844, 78.41345], [17.42889, 78.41299], [17.42958, 78.4123], [17.42998, 78.41184], [17.43008, 78.41121], [17.42985, 78.41061], [17.42967, 78.41006], [17.43003, 78.40935], [17.43101, 78.40775], [17.43151, 78.40707], [17.43212, 78.40699], [17.43274, 78.40671], [17.43312, 78.40615], [17.43349, 78.4055], [17.43375, 78.40504], [17.43408, 78.40436], [17.43419, 78.4038], [17.435, 78.40249], [17.43535, 78.40187], [17.43582, 78.40127], [17.4364, 78.40088], [17.43777, 78.40007], [17.43824, 78.39973], [17.43876, 78.39928], [17.43914, 78.39894], [17.43979, 78.39841], [17.44027, 78.39805], [17.44097, 78.39754], [17.44145, 78.39718], [17.44179, 78.39677], [17.44212, 78.39619], [17.44254, 78.39534], [17.44276, 78.39475], [17.44302, 78.39394], [17.44337, 78.39357], [17.44398, 78.39378], [17.4446, 78.39399], [17.44514, 78.39418], [17.44671, 78.39478], [17.44692, 78.39423], [17.44697, 78.39368], [17.44692, 78.39284], [17.44688, 78.39219], [17.44685, 78.39154], [17.44829, 78.39137]];
-
-  const toRad = (d) => (d * Math.PI) / 180;
-  const toDeg = (r) => (r * 180) / Math.PI;
-
-  const haversineMeters = (a, b) => {
-    const R = 6371000;
-    const dLat = toRad(b[0] - a[0]);
-    const dLon = toRad(b[1] - a[1]);
-    const s1 = Math.sin(dLat / 2);
-    const s2 = Math.sin(dLon / 2);
-    const h = s1 * s1 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * s2 * s2;
-    return 2 * R * Math.asin(Math.sqrt(h));
-  };
-
-  const bearingDeg = (a, b) => {
-    const lat1 = toRad(a[0]);
-    const lat2 = toRad(b[0]);
-    const dLon = toRad(b[1] - a[1]);
-    const y = Math.sin(dLon) * Math.cos(lat2);
-    const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
-    return (toDeg(Math.atan2(y, x)) + 360) % 360;
-  };
-
-  // Precompute cumulative distances and turn angles for realistic speed modulation
-  const cumDist = [0];
-  let totalDist = 0;
-  for (let i = 1; i < allCoords.length; i++) {
-    totalDist += haversineMeters(allCoords[i - 1], allCoords[i]);
-    cumDist.push(totalDist);
-  }
-  const totalKm = (totalDist / 1000).toFixed(1);
-
-  const sampleAtDistance = (dist) => {
-    const clamped = Math.max(0, Math.min(totalDist, dist));
-    let idx = 0;
-    while (idx < cumDist.length - 2 && cumDist[idx + 1] < clamped) idx++;
-    const segLen = Math.max(0.001, cumDist[idx + 1] - cumDist[idx]);
-    const frac = (clamped - cumDist[idx]) / segLen;
-    const a = allCoords[idx];
-    const b = allCoords[idx + 1];
-    const pos = [a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac];
-    const heading = bearingDeg(a, b);
-    // Estimate corner sharpness to slow realistically at turns
-    const prev = allCoords[Math.max(0, idx - 1)];
-    const next = allCoords[Math.min(allCoords.length - 1, idx + 2)];
-    const b1 = bearingDeg(prev, a);
-    const b2 = bearingDeg(b, next);
-    let turn = Math.abs(b2 - b1);
-    if (turn > 180) turn = 360 - turn;
-    // Realistic urban Hyderabad speed (22–46 km/h)
-    const speedKmh = Math.round(Math.max(22, Math.min(46, 46 - turn * 0.42)));
-    return { pos, idx, heading, speedKmh };
-  };
-
-  const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-bright').trim() || '#60a5fa';
-  const ruleColor = getComputedStyle(document.documentElement).getPropertyValue('--bookend-muted').trim() || '#8f98a8';
-
-  const map = L.map(mapEl, {
-    zoomControl: false,
-    scrollWheelZoom: false,
-    dragging: true,
-    doubleClickZoom: true,
-    touchZoom: true,
-    boxZoom: false,
-    keyboard: true,
-    attributionControl: false
-  });
-
-  L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(map);
-
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap',
-    maxZoom: 19
-  }).addTo(map);
-
-  // Full real planned route (dashed)
-  L.polyline(allCoords, {
-    color: ruleColor,
-    weight: 2.5,
-    opacity: 0.75,
-    dashArray: '6, 7',
-    lineJoin: 'round'
-  }).addTo(map);
-
-  // Start ~38% into trip so covered + remaining route are both immediately visible
-  let distTraveled = totalDist * 0.38;
-  let initial = sampleAtDistance(distTraveled);
-
-  const coveredLine = L.polyline(allCoords.slice(0, initial.idx + 1).concat([initial.pos]), {
-    color: accentColor,
-    weight: 4,
-    opacity: 1,
-    lineJoin: 'round'
-  }).addTo(map);
-
-  // Origin (Tolichowki Hub) & Destination (HITEC City)
-  L.marker(allCoords[0], {
-    icon: L.divIcon({ className: '', html: '<div class="tp-node-dot"></div>', iconSize: [8, 8], iconAnchor: [4, 4] })
-  }).bindTooltip('Tolichowki Hub', { direction: 'top', offset: [0, -6] }).addTo(map);
-
-  L.marker(allCoords[allCoords.length - 1], {
-    icon: L.divIcon({ className: '', html: '<div class="tp-node-dot dest"></div>', iconSize: [8, 8], iconAnchor: [4, 4] })
-  }).bindTooltip('HITEC City', { direction: 'top', offset: [0, -6] }).addTo(map);
-
-  // Directional heading marker (rotates accurately along road bearing)
-  const vehicleIcon = L.divIcon({
-    className: '',
-    html: `<div class="tp-vehicle-arrow" id="heroVehicleArrow" style="transform:rotate(${initial.heading.toFixed(1)}deg)">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
-        <path d="M12 1.5L20.5 20.5L12 16L3.5 20.5L12 1.5Z" fill="${accentColor}" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
-      </svg>
-    </div>`,
-    iconSize: [30, 30],
-    iconAnchor: [15, 15]
-  });
-
-  const vehicleMarker = L.marker(initial.pos, {
-    icon: vehicleIcon,
-    zIndexOffset: 900
-  }).bindTooltip(`VID-TRK-0014 · ${initial.speedKmh} km/h`, { direction: 'top', offset: [0, -14] }).addTo(map);
-
-  // Keep camera POV locked on the moving arrow (offset into open right half on desktop)
-  let currentZoom = 14;
-  let followArrow = true;
-
-  const getOffsetCenter = (latlng, zoom) => {
-    const pt = map.project(latlng, zoom);
-    const isDesktop = window.innerWidth >= 1024;
-    const offsetX = isDesktop ? Math.round(window.innerWidth * 0.22) : 0;
-    // On mobile, push map center DOWN so the moving arrow rides clearly in the upper sky above the text
-    const offsetY = isDesktop ? 36 : Math.round(window.innerHeight * 0.24);
-    return map.unproject([pt.x - offsetX, pt.y + offsetY], zoom);
-  };
-
-  const focusArrow = (animate = false) => {
-    const s = sampleAtDistance(distTraveled);
-    const target = getOffsetCenter(s.pos, currentZoom);
-    map.setView(target, currentZoom, { animate, duration: 0.35 });
-  };
-
-  focusArrow(false);
-  map.on('dragstart', () => { followArrow = false; });
-  map.on('zoomend', () => { currentZoom = map.getZoom(); });
-  window.addEventListener('resize', () => { if (followArrow) focusArrow(false); }, { passive: true });
-
-  const zoomInBtn = document.getElementById('heroZoomIn');
-  const zoomOutBtn = document.getElementById('heroZoomOut');
-  if (zoomInBtn) {
-    zoomInBtn.addEventListener('click', () => {
-      currentZoom = Math.min(18, currentZoom + 1);
-      followArrow = true;
-      focusArrow(true);
-    });
-  }
-  if (zoomOutBtn) {
-    zoomOutBtn.addEventListener('click', () => {
-      currentZoom = Math.max(11, currentZoom - 1);
-      followArrow = true;
-      focusArrow(true);
-    });
-  }
-
-  const coordsEl = document.getElementById('heroCoords');
-  const locEl = document.getElementById('heroLocationLabel');
-  const speedEl = document.getElementById('heroSpeed');
-
-  let lastHudTime = 0;
-  const updateHud = (sample, now, force = false) => {
-    if (!force && now - lastHudTime < 220) return;
-    lastHudTime = now;
-    const kmDone = (distTraveled / 1000).toFixed(1);
-    if (coordsEl) coordsEl.textContent = `${sample.pos[0].toFixed(4)} N, ${sample.pos[1].toFixed(4)} E`;
-    if (locEl) locEl.textContent = `${kmDone} / ${totalKm} km`;
-    if (speedEl) speedEl.textContent = `${sample.speedKmh} km/h`;
-    vehicleMarker.setTooltipContent(`VID-TRK-0014 · ${sample.speedKmh} km/h`);
-  };
-  updateHud(initial, 0, true);
-
-  // Smooth 60fps road-following animation (paused under prefers-reduced-motion)
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let lastTs = null;
-    // Slight time-compression (8x real speed) so motion along roads is clearly visible yet realistic
-    const TIME_SCALE = 8;
-    let pauseTimer = 0;
-
-    const tick = (ts) => {
-      if (lastTs === null) lastTs = ts;
-      const dtSec = Math.min(0.1, (ts - lastTs) / 1000);
-      lastTs = ts;
-
-      if (pauseTimer > 0) {
-        pauseTimer -= dtSec;
-        requestAnimationFrame(tick);
-        return;
-      }
-
-      const cur = sampleAtDistance(distTraveled);
-      const speedMps = (cur.speedKmh * 1000) / 3600;
-      distTraveled += speedMps * dtSec * TIME_SCALE;
-
-      if (distTraveled >= totalDist) {
-        distTraveled = 0;
-        pauseTimer = 1.6; // brief realistic stop before next dispatch
-      }
-
-      const s = sampleAtDistance(distTraveled);
-      vehicleMarker.setLatLng(s.pos);
-      const arrowEl = document.getElementById('heroVehicleArrow');
-      if (arrowEl) arrowEl.style.transform = `rotate(${s.heading.toFixed(1)}deg)`;
-      coveredLine.setLatLngs(allCoords.slice(0, s.idx + 1).concat([s.pos]));
-      if (followArrow) {
-        map.setView(getOffsetCenter(s.pos, currentZoom), currentZoom, { animate: false });
-      }
-      updateHud(s, ts);
-
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
 })();
 
 // ---- Header adaptation on scroll (Rayden two-state header) ----

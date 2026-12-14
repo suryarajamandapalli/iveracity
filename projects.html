@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projects — I-Veracity</title>
+<meta name="description" content="Explore I-Veracity's live fleet telemetry map and RDSO-compliant railway monitoring deployments.">
+<meta name="theme-color" content="#0a0c10">
+<link rel="canonical" href="https://www.iveracity.in/projects.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.iveracity.in/projects.html">
+<meta property="og:site_name" content="I-Veracity">
+<meta property="og:title" content="Projects — I-Veracity">
+<meta property="og:description" content="Live GPS fleet telemetry map and real-world monitoring deployments by I-Veracity.">
+<meta property="og:image" content="https://www.iveracity.in/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+/* Hallmark · v2.0.0 · page: projects · theme: custom (rayden-inspired industrial editorial) · posture: restrained */
+:root {
+  --font-sans: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --paper: oklch(98.4% 0.004 255);
+  --paper-2: oklch(95.8% 0.006 255);
+  --surface: oklch(99.6% 0.002 255);
+  --ink: oklch(14.5% 0.012 255);
+  --ink-2: oklch(36% 0.016 255);
+  --muted: oklch(50% 0.014 255);
+  --rule: oklch(86.5% 0.009 255);
+  --rule-strong: oklch(76% 0.012 255);
+  --bookend: oklch(10.5% 0.010 255);
+  --bookend-2: oklch(15.5% 0.013 255);
+  --bookend-3: oklch(21% 0.014 255);
+  --bookend-ink: oklch(96.5% 0.004 255);
+  --bookend-ink-2: oklch(80% 0.008 255);
+  --bookend-muted: oklch(64% 0.010 255);
+  --bookend-rule: oklch(27% 0.012 255);
+  --accent: oklch(55% 0.165 252);
+  --accent-bright: oklch(72% 0.135 250);
+  --accent-hover: oklch(48% 0.17 252);
+  --accent-ink: oklch(99% 0.002 255);
+  --header-glass: oklch(98.8% 0.003 255 / 0.94);
+  --header-hero-btn: oklch(100% 0 0 / 0.10);
+  --header-hero-border: oklch(100% 0 0 / 0.36);
+  --status-ok-dark: oklch(75% 0.13 155);
+  --status-warn-dark: oklch(79% 0.13 72);
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --radius: 2px;
+  --container: 1260px;
+  --shadow-header: 0 4px 20px oklch(15% 0.012 255 / 0.06);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1rem;
+  --text-h2: clamp(2rem, 3.8vw, 3rem);
+  --text-h1: clamp(2.25rem, 4.5vw, 3.75rem);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; overflow-x: clip; background: var(--paper); }
+body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--ink-2);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+h1, h2, h3 { color: var(--ink); text-wrap: balance; }
+.wrap { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 var(--space-xl); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.icon { width: 1em; height: 1em; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+/* Header */
+header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 300;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+}
+header.scrolled {
+  background: var(--header-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: var(--rule);
+  box-shadow: var(--shadow-header);
+}
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  height: 76px;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 var(--space-xl);
+}
+.logo { display: inline-flex; align-items: center; color: var(--bookend-ink); font-size: 1.0625rem; font-weight: 600; letter-spacing: 0.02em; }
+header.scrolled .logo { color: var(--ink); }
+.nav-links { display: flex; align-items: center; gap: var(--space-lg); }
+.nav-links a { font-size: var(--text-sm); color: var(--bookend-ink-2); position: relative; padding: 4px 0; transition: color var(--dur-micro) var(--ease-out); }
+.nav-links a:hover, .nav-links a.active { color: var(--bookend-ink); }
+header.scrolled .nav-links a { color: var(--ink-2); }
+header.scrolled .nav-links a:hover, header.scrolled .nav-links a.active { color: var(--ink); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+  min-height: 38px; padding: 0 var(--space-md); border-radius: var(--radius);
+  font-size: var(--text-sm); font-weight: 600; border: 1px solid var(--header-hero-border);
+  background: var(--header-hero-btn); color: var(--bookend-ink); cursor: pointer;
+  transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+}
+.btn:hover { background: var(--bookend-ink); color: var(--bookend); border-color: var(--bookend-ink); }
+header.scrolled .btn { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+header.scrolled .btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.mobile-toggle { display: none; background: none; border: 1px solid var(--header-hero-border); border-radius: var(--radius); color: var(--bookend-ink); width: 40px; height: 40px; align-items: center; justify-content: center; cursor: pointer; }
+header.scrolled .mobile-toggle { border-color: var(--rule-strong); color: var(--ink); }
+.mobile-menu { display: none; flex-direction: column; background: var(--bookend); border-top: 1px solid var(--bookend-rule); padding: var(--space-sm) var(--space-lg) var(--space-lg); }
+header.scrolled .mobile-menu { background: var(--surface); border-top-color: var(--rule); }
+.mobile-menu a { padding: var(--space-sm) 0; font-size: var(--text-base); color: var(--bookend-ink-2); border-bottom: 1px solid var(--bookend-rule); }
+header.scrolled .mobile-menu a { color: var(--ink-2); border-bottom-color: var(--rule); }
+.mobile-menu.open { display: flex; }
+
+/* Live Map Hero Showcase */
+.map-hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  background: var(--bookend);
+  color: var(--bookend-ink);
+  overflow: hidden;
+  padding: 112px 0 var(--space-2xl);
+}
+.hero-bg-map { position: absolute; inset: 0; z-index: 0; background: var(--bookend); cursor: grab; }
+.hero-bg-map:active { cursor: grabbing; }
+.hero-bg-map .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(0.96) contrast(1.08) saturate(0.55); }
+.hero-bg-map .leaflet-control-attribution { background: oklch(10.5% 0.010 255 / 0.72); color: var(--bookend-muted); font-family: var(--font-mono); font-size: 9px; padding: 2px 8px; }
+.hero-bg-map .leaflet-control-attribution a { color: var(--bookend-ink-2); }
+.hero-vignette {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(90deg, oklch(9% 0.010 255 / 0.88) 0%, oklch(9% 0.010 255 / 0.66) 36%, oklch(9% 0.010 255 / 0.16) 66%, oklch(9% 0.010 255 / 0.10) 100%),
+    linear-gradient(180deg, oklch(9% 0.010 255 / 0.68) 0%, oklch(9% 0.010 255 / 0.04) 26%, oklch(9% 0.010 255 / 0.08) 76%, oklch(9% 0.010 255 / 0.82) 100%);
+}
+.map-hero > .wrap { position: relative; z-index: 2; pointer-events: none; }
+.hero-text { max-width: 560px; pointer-events: auto; }
+.hero-rule { width: 48px; height: 1px; background: var(--accent-bright); margin-bottom: var(--space-lg); }
+.hero-text h1 { font-size: var(--text-h1); font-weight: 400; line-height: 1.04; letter-spacing: -0.025em; color: var(--bookend-ink); margin-bottom: var(--space-md); }
+.hero-text p { font-size: clamp(1rem, 1.35vw, 1.15rem); font-weight: 300; line-height: 1.55; color: var(--bookend-ink-2); max-width: 44ch; margin-bottom: var(--space-lg); }
+.back-link { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); font-weight: 600; color: var(--bookend-ink); border-bottom: 1px solid oklch(100% 0 0 / 0.3); padding-bottom: 4px; transition: border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.back-link:hover { color: var(--accent-bright); border-color: var(--accent-bright); }
+
+.tp-vehicle-arrow { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; transform-origin: center center; filter: drop-shadow(0 0 10px oklch(72% 0.16 250 / 0.85)) drop-shadow(0 2px 4px oklch(5% 0.01 255 / 0.9)); }
+.tp-node-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bookend); border: 2px solid var(--bookend-muted); }
+.tp-node-dot.dest { border-color: var(--status-ok-dark); }
+.map-hero .leaflet-tooltip { background: oklch(12% 0.012 255 / 0.94); color: var(--bookend-ink); border: 1px solid var(--bookend-rule); border-radius: var(--radius); font-family: var(--font-mono); font-size: 11px; padding: 3px 7px; box-shadow: none; }
+
+.hero-hud { position: absolute; right: 32px; bottom: 64px; z-index: 5; display: flex; align-items: stretch; gap: var(--space-xs); max-width: calc(100% - 64px); pointer-events: auto; }
+.telemetry-panel { background: oklch(11% 0.012 255 / 0.80); border: 1px solid oklch(100% 0 0 / 0.14); border-radius: var(--radius); padding: 12px 16px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; flex-direction: column; gap: 8px; }
+.tp-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.tp-id-line { display: inline-flex; align-items: center; gap: var(--space-xs); font-family: var(--font-mono); font-size: 0.78rem; color: var(--bookend-ink-2); }
+.tp-status { font-family: var(--font-mono); font-size: 0.72rem; color: var(--status-ok-dark); border: 1px solid oklch(75% 0.13 155 / 0.35); border-radius: var(--radius); padding: 2px 7px; white-space: nowrap; }
+.tp-grid { display: grid; grid-template-columns: repeat(4, auto); gap: 18px; padding-top: 8px; border-top: 1px solid oklch(100% 0 0 / 0.10); }
+.tp-cell dt { font-size: 0.7rem; color: var(--bookend-muted); margin-bottom: 1px; }
+.tp-cell dd { font-family: var(--font-mono); font-size: 0.84rem; font-weight: 500; color: var(--bookend-ink); white-space: nowrap; }
+.tp-cell dd.ok { color: var(--status-ok-dark); }
+.tp-cell dd.warn { color: var(--status-warn-dark); }
+.hero-map-zoom { display: flex; flex-direction: column; border: 1px solid oklch(100% 0 0 / 0.14); border-radius: var(--radius); overflow: hidden; background: oklch(11% 0.012 255 / 0.80); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); flex-shrink: 0; }
+.hero-map-zoom button { width: 36px; flex: 1; min-height: 36px; border: none; border-bottom: 1px solid oklch(100% 0 0 / 0.10); background: transparent; color: var(--bookend-ink); font-family: var(--font-mono); font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.hero-map-zoom button:last-child { border-bottom: none; }
+.hero-map-zoom button:hover { background: var(--bookend-3); color: var(--accent-bright); }
+
+/* Deployments section */
+.section { padding: var(--space-3xl) 0; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.section-head { max-width: 640px; margin-bottom: var(--space-2xl); }
+.section-head h2 { font-size: var(--text-h2); font-weight: 300; line-height: 1.06; letter-spacing: -0.025em; margin-bottom: var(--space-md); }
+.proj-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xl) var(--space-lg); }
+.proj-item { border-top: 1px solid var(--rule-strong); padding-top: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm); }
+.proj-num { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
+.proj-item h3 { font-size: 1.25rem; font-weight: 600; color: var(--ink); }
+.proj-item p { font-size: var(--text-sm); line-height: 1.6; color: var(--ink-2); }
+.proj-meta { margin-top: auto; padding-top: var(--space-sm); font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
+
+/* Footer */
+footer { background: var(--bookend); color: var(--bookend-ink-2); padding: var(--space-2xl) 0 var(--space-lg); }
+.footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-xl); padding-bottom: var(--space-xl); border-bottom: 1px solid var(--bookend-rule); }
+.footer-brand { max-width: 34ch; }
+.footer-brand .name { font-size: 1.0625rem; font-weight: 600; color: var(--bookend-ink); display: block; margin-bottom: var(--space-xs); }
+.footer-brand p { font-size: var(--text-sm); color: var(--bookend-muted); }
+.footer-meta { font-size: var(--text-sm); color: var(--bookend-muted); display: flex; flex-direction: column; gap: 6px; }
+.footer-meta a:hover { color: var(--bookend-ink); }
+.footer-bottom { padding-top: var(--space-lg); display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm); font-size: var(--text-xs); color: var(--bookend-muted); }
+
+@media (max-width: 900px) {
+  .proj-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 780px) {
+  .nav-links, .nav > .btn { display: none; }
+  .mobile-toggle { display: inline-flex; }
+}
+@media (max-width: 640px) {
+  .wrap, .nav { padding-left: var(--space-md); padding-right: var(--space-md); }
+  .map-hero { min-height: 100svh; padding: 84px 0 var(--space-lg); flex-direction: column; justify-content: flex-end; align-items: stretch; }
+  .hero-vignette { background: linear-gradient(180deg, oklch(9% 0.010 255 / 0.72) 0%, oklch(9% 0.010 255 / 0.08) 18%, oklch(9% 0.010 255 / 0.08) 38%, oklch(9% 0.010 255 / 0.86) 58%, oklch(9% 0.010 255 / 0.96) 100%); }
+  .hero-text { padding-top: 30svh; }
+  .hero-hud { position: relative; right: auto; bottom: auto; margin: var(--space-md) var(--space-md) 0; max-width: calc(100% - 2 * var(--space-md)); }
+  .hero-hud .telemetry-panel { flex: 1; padding: 10px 12px; }
+  .tp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .tp-cell dt { font-size: 0.65rem; }
+  .tp-cell dd { font-size: 0.78rem; }
+}
+</style>
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true">
+<defs>
+<symbol id="ti-menu-2" viewBox="0 0 24 24"><path d="M4 6l16 0"/><path d="M4 12l16 0"/><path d="M4 18l16 0"/></symbol>
+<symbol id="ti-x" viewBox="0 0 24 24"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></symbol>
+<symbol id="ti-arrow-left" viewBox="0 0 24 24"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></symbol>
+</defs>
+</svg>
+
+<header id="siteHeader">
+  <nav class="nav" aria-label="Primary navigation">
+    <a href="index.html" class="logo" aria-label="I-Veracity home">I-Veracity</a>
+    <div class="nav-links">
+      <a href="index.html#verticals">Solutions</a>
+      <a href="index.html#parameters">Monitoring</a>
+      <a href="index.html#dashboard">Dashboard</a>
+      <a href="projects.html" class="active">Projects</a>
+      <a href="index.html#pricing">Pricing</a>
+    </div>
+    <a href="index.html#contact" class="btn">Book a demo</a>
+    <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobileMenu">
+      <svg class="icon" id="menuIcon" style="font-size:20px;"><use href="#ti-menu-2"></use></svg>
+    </button>
+  </nav>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="index.html#verticals">Solutions</a>
+    <a href="index.html#parameters">Monitoring</a>
+    <a href="index.html#dashboard">Dashboard</a>
+    <a href="projects.html">Projects</a>
+    <a href="index.html#pricing">Pricing</a>
+    <a href="index.html#contact">Contact</a>
+  </div>
+</header>
+
+<main>
+  <section class="map-hero">
+    <div id="heroMap" class="hero-bg-map" aria-hidden="true"></div>
+    <div class="hero-vignette" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="hero-text">
+        <div class="hero-rule" aria-hidden="true"></div>
+        <h1>Live fleet tracking &amp; projects.</h1>
+        <p>Interactive road-snapped telemetry preview across Hyderabad from Tolichowki Hub to HITEC City. Drag the map or use the controls to zoom on the active vehicle.</p>
+        <a href="index.html" class="back-link"><svg class="icon"><use href="#ti-arrow-left"></use></svg>Back to home</a>
+      </div>
+    </div>
+
+    <div class="hero-hud">
+      <aside class="telemetry-panel" aria-label="Sample vehicle telemetry readout">
+        <div class="tp-head">
+          <span class="tp-id-line">VID-TRK-0014 <span id="heroLocationLabel" style="color:var(--accent-bright);">3.6 / 9.4 km</span></span>
+          <span class="tp-status">Live</span>
+        </div>
+        <dl class="tp-grid">
+          <div class="tp-cell"><dt>Speed</dt><dd id="heroSpeed">42 km/h</dd></div>
+          <div class="tp-cell"><dt>Fuel</dt><dd class="ok">78%</dd></div>
+          <div class="tp-cell"><dt>Engine</dt><dd class="ok">Normal</dd></div>
+          <div class="tp-cell"><dt>Tyre</dt><dd class="warn">Low: T3</dd></div>
+        </dl>
+      </aside>
+      <div class="hero-map-zoom" aria-label="Map zoom controls">
+        <button type="button" id="heroZoomIn" aria-label="Zoom in on vehicle">+</button>
+        <button type="button" id="heroZoomOut" aria-label="Zoom out from vehicle">−</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Selected deployments.</h2>
+        <p>Real-world telemetry platforms engineered for uptime across road fleets and railway service vehicles.</p>
+      </div>
+      <div class="proj-grid">
+        <article class="proj-item">
+          <span class="proj-num">01</span>
+          <h3>Commercial Fleet Telemetry</h3>
+          <p>Live GPS location, fuel drops, ignition state, tyre pressure, and automated maintenance alerts across 40+ delivery and logistics vehicles.</p>
+          <div class="proj-meta">Hyderabad · Sub-30s refresh</div>
+        </article>
+        <article class="proj-item">
+          <span class="proj-num">02</span>
+          <h3>RDSO Railway Monitoring</h3>
+          <p>Spec-compliant telemetry and control-room dashboards for Indian Railway service vehicles, including water level and GSM health tracking.</p>
+          <div class="proj-meta">IS-RDSO-CG-0002-2025</div>
+        </article>
+        <article class="proj-item">
+          <span class="proj-num">03</span>
+          <h3>Heavy Equipment Oversight</h3>
+          <p>Continuous engine temperature, oil pressure, battery voltage, and idle-time monitoring for construction and industrial site fleets.</p>
+          <div class="proj-meta">12+ onboard parameters</div>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-row">
+      <div class="footer-brand">
+        <span class="name">I-Veracity</span>
+        <p>Real-time GPS vehicle and telemetry monitoring for fleets across every industry.</p>
+      </div>
+      <div class="footer-meta">
+        <a href="mailto:ceo@iveracity.in">ceo@iveracity.in</a>
+        <a href="tel:+919966899347">+91 99668 99347</a>
+        <span>9-4-131/1/N/83, Neeraja Colony, Tolichowki, Hyderabad - 500008</span>
+        <span style="font-family:var(--font-mono);font-size:0.78rem;">GSTIN: 36AZBPJ4543R3ZU</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 I-Veracity. All rights reserved.</span>
+      <a href="index.html">Home</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const header = document.getElementById('siteHeader');
+const syncHeader = () => header.classList.toggle('scrolled', window.scrollY > 40);
+syncHeader();
+window.addEventListener('scroll', syncHeader, { passive: true });
+
+const mobileToggle = document.getElementById('mobileToggle');
+const mobileMenu = document.getElementById('mobileMenu');
+const menuIcon = document.getElementById('menuIcon');
+mobileToggle.addEventListener('click', () => {
+  const isOpen = mobileMenu.classList.toggle('open');
+  mobileToggle.setAttribute('aria-expanded', String(isOpen));
+  menuIcon.innerHTML = `<use href="${isOpen ? '#ti-x' : '#ti-menu-2'}"></use>`;
+});
+
+(function initProjectMap() {
+  const mapEl = document.getElementById('heroMap');
+  if (!mapEl || typeof L === 'undefined') return;
+
+  const allCoords = [[17.39822, 78.41476], [17.3981, 78.41409], [17.39865, 78.41422], [17.39861, 78.41485], [17.39877, 78.41541], [17.39919, 78.41506], [17.39963, 78.4145], [17.40002, 78.41405], [17.40077, 78.41318], [17.40175, 78.41226], [17.40235, 78.41115], [17.40281, 78.41023], [17.40318, 78.40945], [17.40346, 78.40886], [17.40386, 78.40783], [17.40428, 78.40697], [17.40466, 78.40617], [17.40491, 78.40568], [17.40547, 78.40453], [17.40583, 78.4038], [17.40629, 78.40315], [17.40669, 78.40281], [17.40703, 78.40235], [17.40743, 78.40158], [17.40795, 78.40077], [17.40788, 78.40129], [17.40868, 78.40179], [17.40922, 78.40213], [17.4099, 78.40251], [17.41057, 78.40288], [17.41112, 78.40321], [17.41173, 78.40349], [17.4122, 78.40368], [17.41284, 78.40402], [17.41394, 78.40425], [17.41408, 78.40477], [17.41401, 78.40547], [17.41396, 78.40626], [17.41396, 78.40686], [17.41405, 78.40755], [17.41422, 78.40814], [17.41458, 78.40863], [17.41503, 78.40899], [17.41539, 78.40934], [17.41571, 78.40992], [17.41648, 78.41035], [17.41694, 78.41061], [17.4176, 78.41103], [17.41825, 78.41144], [17.41869, 78.41173], [17.41907, 78.41212], [17.41954, 78.4124], [17.42, 78.41211], [17.42054, 78.41152], [17.42098, 78.41102], [17.42146, 78.41079], [17.42203, 78.41096], [17.42261, 78.41114], [17.42314, 78.41147], [17.42335, 78.412], [17.42354, 78.41255], [17.42376, 78.41305], [17.42452, 78.41354], [17.42517, 78.41425], [17.42563, 78.41456], [17.42626, 78.41508], [17.42693, 78.41498], [17.428, 78.4139], [17.42844, 78.41345], [17.42889, 78.41299], [17.42958, 78.4123], [17.42998, 78.41184], [17.43008, 78.41121], [17.42985, 78.41061], [17.42967, 78.41006], [17.43003, 78.40935], [17.43101, 78.40775], [17.43151, 78.40707], [17.43212, 78.40699], [17.43274, 78.40671], [17.43312, 78.40615], [17.43349, 78.4055], [17.43375, 78.40504], [17.43408, 78.40436], [17.43419, 78.4038], [17.435, 78.40249], [17.43535, 78.40187], [17.43582, 78.40127], [17.4364, 78.40088], [17.43777, 78.40007], [17.43824, 78.39973], [17.43876, 78.39928], [17.43914, 78.39894], [17.43979, 78.39841], [17.44027, 78.39805], [17.44097, 78.39754], [17.44145, 78.39718], [17.44179, 78.39677], [17.44212, 78.39619], [17.44254, 78.39534], [17.44276, 78.39475], [17.44302, 78.39394], [17.44337, 78.39357], [17.44398, 78.39378], [17.4446, 78.39399], [17.44514, 78.39418], [17.44671, 78.39478], [17.44692, 78.39423], [17.44697, 78.39368], [17.44692, 78.39284], [17.44688, 78.39219], [17.44685, 78.39154], [17.44829, 78.39137]];
+
+  const toRad = (d) => (d * Math.PI) / 180;
+  const toDeg = (r) => (r * 180) / Math.PI;
+  const haversineMeters = (a, b) => {
+    const R = 6371000;
+    const dLat = toRad(b[0] - a[0]);
+    const dLon = toRad(b[1] - a[1]);
+    const s1 = Math.sin(dLat / 2);
+    const s2 = Math.sin(dLon / 2);
+    const h = s1 * s1 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * s2 * s2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  };
+  const bearingDeg = (a, b) => {
+    const lat1 = toRad(a[0]);
+    const lat2 = toRad(b[0]);
+    const dLon = toRad(b[1] - a[1]);
+    const y = Math.sin(dLon) * Math.cos(lat2);
+    const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+    return (toDeg(Math.atan2(y, x)) + 360) % 360;
+  };
+
+  const cumDist = [0];
+  let totalDist = 0;
+  for (let i = 1; i < allCoords.length; i++) {
+    totalDist += haversineMeters(allCoords[i - 1], allCoords[i]);
+    cumDist.push(totalDist);
+  }
+  const totalKm = (totalDist / 1000).toFixed(1);
+
+  const sampleAtDistance = (dist) => {
+    const clamped = Math.max(0, Math.min(totalDist, dist));
+    let idx = 0;
+    while (idx < cumDist.length - 2 && cumDist[idx + 1] < clamped) idx++;
+    const segLen = Math.max(0.001, cumDist[idx + 1] - cumDist[idx]);
+    const frac = (clamped - cumDist[idx]) / segLen;
+    const a = allCoords[idx];
+    const b = allCoords[idx + 1];
+    const pos = [a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac];
+    const heading = bearingDeg(a, b);
+    const prev = allCoords[Math.max(0, idx - 1)];
+    const next = allCoords[Math.min(allCoords.length - 1, idx + 2)];
+    let turn = Math.abs(bearingDeg(b, next) - bearingDeg(prev, a));
+    if (turn > 180) turn = 360 - turn;
+    const speedKmh = Math.round(Math.max(22, Math.min(46, 46 - turn * 0.42)));
+    return { pos, idx, heading, speedKmh };
+  };
+
+  const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-bright').trim() || '#60a5fa';
+  const ruleColor = getComputedStyle(document.documentElement).getPropertyValue('--bookend-muted').trim() || '#8f98a8';
+
+  const map = L.map(mapEl, {
+    zoomControl: false,
+    scrollWheelZoom: false,
+    dragging: true,
+    doubleClickZoom: true,
+    touchZoom: true,
+    boxZoom: false,
+    keyboard: true,
+    attributionControl: false
+  });
+  L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 19 }).addTo(map);
+
+  L.polyline(allCoords, { color: ruleColor, weight: 2.5, opacity: 0.75, dashArray: '6, 7', lineJoin: 'round' }).addTo(map);
+  let distTraveled = totalDist * 0.38;
+  const initial = sampleAtDistance(distTraveled);
+  const coveredLine = L.polyline(allCoords.slice(0, initial.idx + 1).concat([initial.pos]), { color: accentColor, weight: 4, opacity: 1, lineJoin: 'round' }).addTo(map);
+
+  L.marker(allCoords[0], { icon: L.divIcon({ className: '', html: '<div class="tp-node-dot"></div>', iconSize: [8, 8], iconAnchor: [4, 4] }) }).bindTooltip('Tolichowki Hub', { direction: 'top', offset: [0, -6] }).addTo(map);
+  L.marker(allCoords[allCoords.length - 1], { icon: L.divIcon({ className: '', html: '<div class="tp-node-dot dest"></div>', iconSize: [8, 8], iconAnchor: [4, 4] }) }).bindTooltip('HITEC City', { direction: 'top', offset: [0, -6] }).addTo(map);
+
+  const vehicleMarker = L.marker(initial.pos, {
+    icon: L.divIcon({
+      className: '',
+      html: `<div class="tp-vehicle-arrow" id="heroVehicleArrow" style="transform:rotate(${initial.heading.toFixed(1)}deg)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M12 1.5L20.5 20.5L12 16L3.5 20.5L12 1.5Z" fill="${accentColor}" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>`,
+      iconSize: [30, 30], iconAnchor: [15, 15]
+    }),
+    zIndexOffset: 900
+  }).bindTooltip(`VID-TRK-0014 · ${initial.speedKmh} km/h`, { direction: 'top', offset: [0, -14] }).addTo(map);
+
+  let currentZoom = 14;
+  let followArrow = true;
+  const getOffsetCenter = (latlng, zoom) => {
+    const pt = map.project(latlng, zoom);
+    const isDesktop = window.innerWidth >= 1024;
+    const offsetX = isDesktop ? Math.round(window.innerWidth * 0.22) : 0;
+    const offsetY = isDesktop ? 36 : Math.round(window.innerHeight * 0.24);
+    return map.unproject([pt.x - offsetX, pt.y + offsetY], zoom);
+  };
+  const focusArrow = (animate = false) => {
+    const s = sampleAtDistance(distTraveled);
+    map.setView(getOffsetCenter(s.pos, currentZoom), currentZoom, { animate, duration: 0.35 });
+  };
+  focusArrow(false);
+  map.on('dragstart', () => { followArrow = false; });
+  map.on('zoomend', () => { currentZoom = map.getZoom(); });
+  window.addEventListener('resize', () => { if (followArrow) focusArrow(false); }, { passive: true });
+
+  document.getElementById('heroZoomIn').addEventListener('click', () => { currentZoom = Math.min(18, currentZoom + 1); followArrow = true; focusArrow(true); });
+  document.getElementById('heroZoomOut').addEventListener('click', () => { currentZoom = Math.max(11, currentZoom - 1); followArrow = true; focusArrow(true); });
+
+  const locEl = document.getElementById('heroLocationLabel');
+  const speedEl = document.getElementById('heroSpeed');
+  let lastHud = 0;
+  const updateHud = (s, now, force = false) => {
+    if (!force && now - lastHud < 220) return;
+    lastHud = now;
+    if (locEl) locEl.textContent = `${(distTraveled / 1000).toFixed(1)} / ${totalKm} km`;
+    if (speedEl) speedEl.textContent = `${s.speedKmh} km/h`;
+    vehicleMarker.setTooltipContent(`VID-TRK-0014 · ${s.speedKmh} km/h`);
+  };
+  updateHud(initial, 0, true);
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let lastTs = null;
+    let pauseTimer = 0;
+    const tick = (ts) => {
+      if (lastTs === null) lastTs = ts;
+      const dtSec = Math.min(0.1, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (pauseTimer > 0) { pauseTimer -= dtSec; requestAnimationFrame(tick); return; }
+      const cur = sampleAtDistance(distTraveled);
+      distTraveled += ((cur.speedKmh * 1000) / 3600) * dtSec * 8;
+      if (distTraveled >= totalDist) { distTraveled = 0; pauseTimer = 1.6; }
+      const s = sampleAtDistance(distTraveled);
+      vehicleMarker.setLatLng(s.pos);
+      const arrowEl = document.getElementById('heroVehicleArrow');
+      if (arrowEl) arrowEl.style.transform = `rotate(${s.heading.toFixed(1)}deg)`;
+      coveredLine.setLatLngs(allCoords.slice(0, s.idx + 1).concat([s.pos]));
+      if (followArrow) map.setView(getOffsetCenter(s.pos, currentZoom), currentZoom, { animate: false });
+      updateHud(s, ts);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>
