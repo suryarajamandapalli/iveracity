@@ -551,26 +551,94 @@ header.scrolled .mobile-menu a {
     linear-gradient(180deg, oklch(9% 0.010 255 / 0.68) 0%, oklch(9% 0.010 255 / 0.04) 26%, oklch(9% 0.010 255 / 0.08) 76%, oklch(9% 0.010 255 / 0.82) 100%);
 }
 
-.hero-map-zoom {
-  position: absolute;
-  right: var(--space-lg);
-  top: 100px;
-  z-index: 5;
+/* Right-side bottom HUD: slim stats strip + inline zoom controls */
+.hero-hud {
+  align-self: end;
+  justify-self: end;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-xs);
+  max-width: 100%;
+}
+
+.telemetry-panel {
+  background: oklch(11% 0.012 255 / 0.80);
+  border: 1px solid oklch(100% 0 0 / 0.14);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   display: flex;
   flex-direction: column;
-  border: 1px solid oklch(100% 0 0 / 0.18);
+  gap: 8px;
+}
+
+.tp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.tp-id-line {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--bookend-ink-2);
+}
+
+.tp-status {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--status-ok-dark);
+  border: 1px solid oklch(75% 0.13 155 / 0.35);
+  border-radius: var(--radius);
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+
+.tp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 18px;
+  padding-top: 8px;
+  border-top: 1px solid oklch(100% 0 0 / 0.10);
+}
+
+.tp-cell dt {
+  font-size: 0.7rem;
+  color: var(--bookend-muted);
+  margin-bottom: 1px;
+}
+
+.tp-cell dd {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--bookend-ink);
+  white-space: nowrap;
+}
+
+.hero-map-zoom {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid oklch(100% 0 0 / 0.14);
   border-radius: var(--radius);
   overflow: hidden;
-  background: oklch(11% 0.012 255 / 0.82);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: oklch(11% 0.012 255 / 0.80);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  flex-shrink: 0;
 }
 
 .hero-map-zoom button {
   width: 36px;
-  height: 36px;
+  flex: 1;
+  min-height: 36px;
   border: none;
-  border-bottom: 1px solid oklch(100% 0 0 / 0.12);
+  border-bottom: 1px solid oklch(100% 0 0 / 0.10);
   background: transparent;
   color: var(--bookend-ink);
   font-family: var(--font-mono);
@@ -2047,10 +2115,6 @@ footer {
   <section class="hero">
     <div id="heroMap" class="hero-bg-map" aria-hidden="true"></div>
     <div class="hero-vignette" aria-hidden="true"></div>
-    <div class="hero-map-zoom" aria-label="Map zoom controls">
-      <button type="button" id="heroZoomIn" aria-label="Zoom in map">+</button>
-      <button type="button" id="heroZoomOut" aria-label="Zoom out map">−</button>
-    </div>
     <div class="wrap">
       <div class="hero-layout">
         <div class="hero-text">
@@ -2063,30 +2127,24 @@ footer {
           </div>
         </div>
 
-        <aside class="telemetry-panel" aria-label="Sample vehicle telemetry readout">
-          <div class="tp-head">
-            <div class="tp-unit">
-              <div class="tp-icon" aria-hidden="true"><svg class="icon"><use href="#ti-truck"></use></svg></div>
-              <div>
-                <div class="tp-name">Delivery Fleet Unit 14</div>
-                <div class="tp-meta">VID-TRK-0014, Hyderabad Hub</div>
-              </div>
+        <div class="hero-hud">
+          <aside class="telemetry-panel" aria-label="Sample vehicle telemetry readout">
+            <div class="tp-head">
+              <span class="tp-id-line">VID-TRK-0014 <span id="heroLocationLabel" style="color:var(--accent-bright);">4.1 / 9.2 km</span></span>
+              <span class="tp-status">Live</span>
             </div>
-            <span class="tp-status">Live</span>
+            <dl class="tp-grid">
+              <div class="tp-cell"><dt>Speed</dt><dd id="heroSpeed">42 km/h</dd></div>
+              <div class="tp-cell"><dt>Fuel</dt><dd class="ok">78%</dd></div>
+              <div class="tp-cell"><dt>Engine</dt><dd class="ok">Normal</dd></div>
+              <div class="tp-cell"><dt>Tyre</dt><dd class="warn">Low: T3</dd></div>
+            </dl>
+          </aside>
+          <div class="hero-map-zoom" aria-label="Map zoom controls">
+            <button type="button" id="heroZoomIn" aria-label="Zoom in on vehicle">+</button>
+            <button type="button" id="heroZoomOut" aria-label="Zoom out from vehicle">−</button>
           </div>
-
-          <div class="tp-coords-row">
-            <span class="tp-coords" id="heroCoords">17.4126 N, 78.4480 E</span>
-            <span class="tp-hub-tag" id="heroLocationLabel">3.6 / 9.4 km</span>
-          </div>
-
-          <dl class="tp-grid">
-            <div class="tp-cell"><dt>Speed</dt><dd id="heroSpeed">42 km/h</dd></div>
-            <div class="tp-cell"><dt>Fuel</dt><dd class="ok">78%</dd></div>
-            <div class="tp-cell"><dt>Engine</dt><dd class="ok">Normal</dd></div>
-            <div class="tp-cell"><dt>Tyre PSI</dt><dd class="warn">Low: T3</dd></div>
-          </dl>
-        </aside>
+        </div>
       </div>
     </div>
   </section>
@@ -2693,20 +2751,43 @@ footer {
     zIndexOffset: 900
   }).bindTooltip(`VID-TRK-0014 · ${initial.speedKmh} km/h`, { direction: 'top', offset: [0, -14] }).addTo(map);
 
-  const fitRouteRight = () => {
+  // Keep camera POV locked on the moving arrow (offset into open right half on desktop)
+  let currentZoom = 14;
+  let followArrow = true;
+
+  const getOffsetCenter = (latlng, zoom) => {
+    const pt = map.project(latlng, zoom);
     const isDesktop = window.innerWidth >= 1024;
-    map.fitBounds(L.latLngBounds(allCoords), {
-      paddingTopLeft: isDesktop ? [Math.round(window.innerWidth * 0.50), 96] : [36, 92],
-      paddingBottomRight: isDesktop ? [64, 175] : [36, 190]
-    });
+    const offsetX = isDesktop ? Math.round(window.innerWidth * 0.22) : 0;
+    const offsetY = isDesktop ? 36 : 70;
+    return map.unproject([pt.x - offsetX, pt.y + offsetY], zoom);
   };
-  fitRouteRight();
-  window.addEventListener('resize', fitRouteRight, { passive: true });
+
+  const focusArrow = (animate = false) => {
+    const s = sampleAtDistance(distTraveled);
+    const target = getOffsetCenter(s.pos, currentZoom);
+    map.setView(target, currentZoom, { animate, duration: 0.35 });
+  };
+
+  focusArrow(false);
+  window.addEventListener('resize', () => focusArrow(false), { passive: true });
 
   const zoomInBtn = document.getElementById('heroZoomIn');
   const zoomOutBtn = document.getElementById('heroZoomOut');
-  if (zoomInBtn) zoomInBtn.addEventListener('click', () => map.zoomIn());
-  if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => map.zoomOut());
+  if (zoomInBtn) {
+    zoomInBtn.addEventListener('click', () => {
+      currentZoom = Math.min(18, currentZoom + 1);
+      followArrow = true;
+      focusArrow(true);
+    });
+  }
+  if (zoomOutBtn) {
+    zoomOutBtn.addEventListener('click', () => {
+      currentZoom = Math.max(11, currentZoom - 1);
+      followArrow = true;
+      focusArrow(true);
+    });
+  }
 
   const coordsEl = document.getElementById('heroCoords');
   const locEl = document.getElementById('heroLocationLabel');
@@ -2756,6 +2837,9 @@ footer {
       const arrowEl = document.getElementById('heroVehicleArrow');
       if (arrowEl) arrowEl.style.transform = `rotate(${s.heading.toFixed(1)}deg)`;
       coveredLine.setLatLngs(allCoords.slice(0, s.idx + 1).concat([s.pos]));
+      if (followArrow) {
+        map.setView(getOffsetCenter(s.pos, currentZoom), currentZoom, { animate: false });
+      }
       updateHud(s, ts);
 
       requestAnimationFrame(tick);
