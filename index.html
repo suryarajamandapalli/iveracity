@@ -2172,7 +2172,40 @@ footer {
 .hero-layout-clean {
   position: relative;
   z-index: 2;
-  max-width: 720px;
+  max-width: 760px;
+}
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-lg);
+  margin-top: var(--space-2xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--bookend-rule);
+}
+.hero-stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+.hero-stats dd {
+  font-family: var(--font-sans);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--bookend-ink);
+  font-variant-numeric: tabular-nums;
+}
+.hero-stats dt {
+  font-size: var(--text-xs);
+  color: var(--bookend-muted);
+}
+@media (max-width: 640px) {
+  .hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md) var(--space-lg);
+    margin-top: var(--space-xl);
+  }
 }
 
 </style>
@@ -2283,6 +2316,12 @@ footer {
             <a href="#contact" class="btn btn-hero-primary">Book a live demo</a>
             <a href="projects.html" class="btn btn-hero-ghost">View live projects</a>
           </div>
+          <dl class="hero-stats" aria-label="Key platform highlights">
+            <div><dt>Monitored parameters</dt><dd>12+</dd></div>
+            <div><dt>Data refresh time</dt><dd>&lt;30s</dd></div>
+            <div><dt>Control-room visibility</dt><dd>24/7</dd></div>
+            <div><dt>Uptime target</dt><dd>99.5%</dd></div>
+          </dl>
         </div>
       </div>
     </div>
