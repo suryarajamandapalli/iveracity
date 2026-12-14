@@ -555,14 +555,17 @@ header.scrolled .mobile-menu a {
     linear-gradient(180deg, oklch(9% 0.010 255 / 0.68) 0%, oklch(9% 0.010 255 / 0.04) 26%, oklch(9% 0.010 255 / 0.08) 76%, oklch(9% 0.010 255 / 0.82) 100%);
 }
 
-/* Right-side bottom HUD: slim stats strip + inline zoom controls */
+/* Right-most bottom HUD: slim stats strip + inline zoom controls */
 .hero-hud {
-  align-self: end;
-  justify-self: end;
+  position: absolute;
+  right: var(--space-lg);
+  bottom: var(--space-lg);
+  z-index: 5;
   display: flex;
   align-items: stretch;
   gap: var(--space-xs);
-  max-width: 100%;
+  max-width: calc(100% - 2 * var(--space-lg));
+  pointer-events: auto;
 }
 
 .telemetry-panel {
@@ -2028,7 +2031,9 @@ footer {
 @media (max-width: 640px) {
   .wrap, .nav { padding-left: var(--space-md); padding-right: var(--space-md); }
   .section { padding: var(--space-2xl) 0; }
-  .hero { padding: 108px 0 var(--space-xl); }
+  .hero { padding: 108px 0 var(--space-xl); flex-direction: column; align-items: stretch; }
+  .hero-hud { position: relative; right: auto; bottom: auto; margin: var(--space-lg) var(--space-md) 0; max-width: calc(100% - 2 * var(--space-md)); }
+  .hero-hud .telemetry-panel { flex: 1; }
   .tp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ind-grid, .param-grid, .flow-row, .stats-grid, .case-metrics, .rail-specs, .dash-summary {
     grid-template-columns: minmax(0, 1fr);
@@ -2144,25 +2149,25 @@ footer {
             <a href="#dashboard" class="btn btn-hero-ghost">Explore the dashboard</a>
           </div>
         </div>
+      </div>
+    </div>
 
-        <div class="hero-hud">
-          <aside class="telemetry-panel" aria-label="Sample vehicle telemetry readout">
-            <div class="tp-head">
-              <span class="tp-id-line">VID-TRK-0014 <span id="heroLocationLabel" style="color:var(--accent-bright);">4.1 / 9.2 km</span></span>
-              <span class="tp-status">Live</span>
-            </div>
-            <dl class="tp-grid">
-              <div class="tp-cell"><dt>Speed</dt><dd id="heroSpeed">42 km/h</dd></div>
-              <div class="tp-cell"><dt>Fuel</dt><dd class="ok">78%</dd></div>
-              <div class="tp-cell"><dt>Engine</dt><dd class="ok">Normal</dd></div>
-              <div class="tp-cell"><dt>Tyre</dt><dd class="warn">Low: T3</dd></div>
-            </dl>
-          </aside>
-          <div class="hero-map-zoom" aria-label="Map zoom controls">
-            <button type="button" id="heroZoomIn" aria-label="Zoom in on vehicle">+</button>
-            <button type="button" id="heroZoomOut" aria-label="Zoom out from vehicle">−</button>
-          </div>
+    <div class="hero-hud">
+      <aside class="telemetry-panel" aria-label="Sample vehicle telemetry readout">
+        <div class="tp-head">
+          <span class="tp-id-line">VID-TRK-0014 <span id="heroLocationLabel" style="color:var(--accent-bright);">4.1 / 9.2 km</span></span>
+          <span class="tp-status">Live</span>
         </div>
+        <dl class="tp-grid">
+          <div class="tp-cell"><dt>Speed</dt><dd id="heroSpeed">42 km/h</dd></div>
+          <div class="tp-cell"><dt>Fuel</dt><dd class="ok">78%</dd></div>
+          <div class="tp-cell"><dt>Engine</dt><dd class="ok">Normal</dd></div>
+          <div class="tp-cell"><dt>Tyre</dt><dd class="warn">Low: T3</dd></div>
+        </dl>
+      </aside>
+      <div class="hero-map-zoom" aria-label="Map zoom controls">
+        <button type="button" id="heroZoomIn" aria-label="Zoom in on vehicle">+</button>
+        <button type="button" id="heroZoomOut" aria-label="Zoom out from vehicle">−</button>
       </div>
     </div>
   </section>
@@ -2714,10 +2719,10 @@ footer {
     touchZoom: true,
     boxZoom: false,
     keyboard: true,
-    attributionControl: true
+    attributionControl: false
   });
 
-  map.attributionControl.setPrefix(false);
+  L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(map);
 
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap',
