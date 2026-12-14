@@ -517,25 +517,51 @@ header.scrolled .mobile-menu a {
   overflow: hidden;
 }
 
-.hero-grid-overlay {
+.hero-bg-map {
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(var(--bookend-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--bookend-grid) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: radial-gradient(ellipse 80% 75% at 70% 35%, var(--bookend) 15%, transparent 80%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 70% 35%, var(--bookend) 15%, transparent 80%);
+  z-index: 0;
+  background: var(--bookend);
   pointer-events: none;
+}
+
+.hero-bg-map .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(0.76) contrast(1.06) saturate(0.45);
+}
+
+.hero-bg-map .leaflet-control-attribution {
+  background: oklch(10.5% 0.010 255 / 0.72);
+  color: var(--bookend-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 2px 8px;
+}
+
+.hero-bg-map .leaflet-control-attribution a {
+  color: var(--bookend-ink-2);
+}
+
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, oklch(9% 0.010 255 / 0.94) 0%, oklch(9% 0.010 255 / 0.80) 36%, oklch(9% 0.010 255 / 0.30) 68%, oklch(9% 0.010 255 / 0.24) 100%),
+    linear-gradient(180deg, oklch(9% 0.010 255 / 0.80) 0%, oklch(9% 0.010 255 / 0.08) 28%, oklch(9% 0.010 255 / 0.14) 72%, oklch(9% 0.010 255 / 0.90) 100%);
+}
+
+.hero-grid-overlay {
+  display: none;
 }
 
 .hero-layout {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: var(--space-2xl);
-  align-items: center;
+  align-items: end;
 }
 
 .hero-text { max-width: 680px; }
@@ -572,12 +598,25 @@ header.scrolled .mobile-menu a {
   gap: var(--space-sm);
 }
 
-/* Signature live telemetry unit (sharp, quiet, architectural) */
+/* Signature live telemetry HUD floating over full-bleed map */
 .telemetry-panel {
-  background: var(--bookend-2);
-  border: 1px solid var(--bookend-rule);
+  background: oklch(11.5% 0.012 255 / 0.78);
+  border: 1px solid oklch(100% 0 0 / 0.14);
   border-radius: var(--radius);
   padding: var(--space-lg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  align-self: end;
+}
+
+.tp-coords-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid oklch(100% 0 0 / 0.10);
+  margin-bottom: var(--space-md);
 }
 
 .tp-head {
@@ -1935,7 +1974,8 @@ footer {
 
   <!-- ================= HERO ================= -->
   <section class="hero">
-    <div class="hero-grid-overlay" aria-hidden="true"></div>
+    <div id="heroMap" class="hero-bg-map" aria-hidden="true"></div>
+    <div class="hero-vignette" aria-hidden="true"></div>
     <div class="wrap">
       <div class="hero-layout">
         <div class="hero-text">
@@ -1960,12 +2000,9 @@ footer {
             <span class="tp-status">Live</span>
           </div>
 
-          <div class="tp-map">
-            <div id="heroMap" class="tp-map-canvas" role="region" aria-label="Interactive live fleet map of Hyderabad"></div>
-            <div class="tp-map-overlay">
-              <span class="tp-coords" id="heroCoords">17.4126 N, 78.4480 E</span>
-              <span class="tp-hub-tag" id="heroLocationLabel">Banjara Hills</span>
-            </div>
+          <div class="tp-coords-row">
+            <span class="tp-coords" id="heroCoords">17.4126 N, 78.4480 E</span>
+            <span class="tp-hub-tag" id="heroLocationLabel">3.6 / 9.4 km</span>
           </div>
 
           <dl class="tp-grid">
@@ -2521,11 +2558,13 @@ footer {
   const map = L.map(mapEl, {
     zoomControl: false,
     scrollWheelZoom: false,
-    dragging: true,
+    dragging: false,
+    doubleClickZoom: false,
+    boxZoom: false,
+    keyboard: false,
     attributionControl: true
   });
 
-  L.control.zoom({ position: 'topright' }).addTo(map);
   map.attributionControl.setPrefix(false);
 
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -2579,7 +2618,15 @@ footer {
     zIndexOffset: 500
   }).bindTooltip(`VID-TRK-0014 · ${initial.speedKmh} km/h`, { direction: 'top', offset: [0, -12] }).addTo(map);
 
-  map.fitBounds(L.latLngBounds(allCoords), { padding: [26, 26] });
+  const fitRouteRight = () => {
+    const isDesktop = window.innerWidth >= 1024;
+    map.fitBounds(L.latLngBounds(allCoords), {
+      paddingTopLeft: isDesktop ? [Math.round(window.innerWidth * 0.44), 100] : [32, 90],
+      paddingBottomRight: isDesktop ? [60, 210] : [32, 220]
+    });
+  };
+  fitRouteRight();
+  window.addEventListener('resize', fitRouteRight, { passive: true });
 
   const coordsEl = document.getElementById('heroCoords');
   const locEl = document.getElementById('heroLocationLabel');
