@@ -634,7 +634,7 @@ header.scrolled .mobile-menu a {
 
 .tp-map {
   position: relative;
-  height: 248px;
+  height: 272px;
   background: var(--bookend);
   border: 1px solid var(--bookend-rule);
   border-radius: var(--radius);
@@ -726,6 +726,16 @@ header.scrolled .mobile-menu a {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.tp-vehicle-arrow {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  filter: drop-shadow(0 2px 6px oklch(10% 0.01 255 / 0.85));
 }
 
 .tp-vehicle-marker .core {
@@ -2444,22 +2454,67 @@ footer {
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-// ---- Hero real-life Hyderabad telemetry map (Leaflet + CARTO Dark Matter) ----
+// ---- Hero real-life Hyderabad telemetry map (Leaflet + OSM + real OSRM road route) ----
 (function initHeroMap() {
   const mapEl = document.getElementById('heroMap');
   if (!mapEl || typeof L === 'undefined') return;
 
-  const route = [
-    { pos: [17.3984, 78.4148], label: 'Tolichowki Hub', speed: 24 },
-    { pos: [17.3951, 78.4352], label: 'Mehdipatnam', speed: 38 },
-    { pos: [17.4055, 78.4452], label: 'Masab Tank', speed: 41 },
-    { pos: [17.4126, 78.4480], label: 'Banjara Hills', speed: 42 },
-    { pos: [17.4239, 78.4375], label: 'Road No. 12', speed: 47 },
-    { pos: [17.4319, 78.4071], label: 'Jubilee Hills', speed: 44 },
-    { pos: [17.4483, 78.3915], label: 'HITEC City', speed: 32 }
-  ];
+  // Real road-snapped driving geometry: Tolichowki Hub -> HITEC City (9.4 km via OSRM)
+  const allCoords = [[17.39822, 78.41476], [17.3981, 78.41409], [17.39865, 78.41422], [17.39861, 78.41485], [17.39877, 78.41541], [17.39919, 78.41506], [17.39963, 78.4145], [17.40002, 78.41405], [17.40077, 78.41318], [17.40175, 78.41226], [17.40235, 78.41115], [17.40281, 78.41023], [17.40318, 78.40945], [17.40346, 78.40886], [17.40386, 78.40783], [17.40428, 78.40697], [17.40466, 78.40617], [17.40491, 78.40568], [17.40547, 78.40453], [17.40583, 78.4038], [17.40629, 78.40315], [17.40669, 78.40281], [17.40703, 78.40235], [17.40743, 78.40158], [17.40795, 78.40077], [17.40788, 78.40129], [17.40868, 78.40179], [17.40922, 78.40213], [17.4099, 78.40251], [17.41057, 78.40288], [17.41112, 78.40321], [17.41173, 78.40349], [17.4122, 78.40368], [17.41284, 78.40402], [17.41394, 78.40425], [17.41408, 78.40477], [17.41401, 78.40547], [17.41396, 78.40626], [17.41396, 78.40686], [17.41405, 78.40755], [17.41422, 78.40814], [17.41458, 78.40863], [17.41503, 78.40899], [17.41539, 78.40934], [17.41571, 78.40992], [17.41648, 78.41035], [17.41694, 78.41061], [17.4176, 78.41103], [17.41825, 78.41144], [17.41869, 78.41173], [17.41907, 78.41212], [17.41954, 78.4124], [17.42, 78.41211], [17.42054, 78.41152], [17.42098, 78.41102], [17.42146, 78.41079], [17.42203, 78.41096], [17.42261, 78.41114], [17.42314, 78.41147], [17.42335, 78.412], [17.42354, 78.41255], [17.42376, 78.41305], [17.42452, 78.41354], [17.42517, 78.41425], [17.42563, 78.41456], [17.42626, 78.41508], [17.42693, 78.41498], [17.428, 78.4139], [17.42844, 78.41345], [17.42889, 78.41299], [17.42958, 78.4123], [17.42998, 78.41184], [17.43008, 78.41121], [17.42985, 78.41061], [17.42967, 78.41006], [17.43003, 78.40935], [17.43101, 78.40775], [17.43151, 78.40707], [17.43212, 78.40699], [17.43274, 78.40671], [17.43312, 78.40615], [17.43349, 78.4055], [17.43375, 78.40504], [17.43408, 78.40436], [17.43419, 78.4038], [17.435, 78.40249], [17.43535, 78.40187], [17.43582, 78.40127], [17.4364, 78.40088], [17.43777, 78.40007], [17.43824, 78.39973], [17.43876, 78.39928], [17.43914, 78.39894], [17.43979, 78.39841], [17.44027, 78.39805], [17.44097, 78.39754], [17.44145, 78.39718], [17.44179, 78.39677], [17.44212, 78.39619], [17.44254, 78.39534], [17.44276, 78.39475], [17.44302, 78.39394], [17.44337, 78.39357], [17.44398, 78.39378], [17.4446, 78.39399], [17.44514, 78.39418], [17.44671, 78.39478], [17.44692, 78.39423], [17.44697, 78.39368], [17.44692, 78.39284], [17.44688, 78.39219], [17.44685, 78.39154], [17.44829, 78.39137]];
 
-  const allCoords = route.map((r) => r.pos);
+  const toRad = (d) => (d * Math.PI) / 180;
+  const toDeg = (r) => (r * 180) / Math.PI;
+
+  const haversineMeters = (a, b) => {
+    const R = 6371000;
+    const dLat = toRad(b[0] - a[0]);
+    const dLon = toRad(b[1] - a[1]);
+    const s1 = Math.sin(dLat / 2);
+    const s2 = Math.sin(dLon / 2);
+    const h = s1 * s1 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * s2 * s2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  };
+
+  const bearingDeg = (a, b) => {
+    const lat1 = toRad(a[0]);
+    const lat2 = toRad(b[0]);
+    const dLon = toRad(b[1] - a[1]);
+    const y = Math.sin(dLon) * Math.cos(lat2);
+    const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+    return (toDeg(Math.atan2(y, x)) + 360) % 360;
+  };
+
+  // Precompute cumulative distances and turn angles for realistic speed modulation
+  const cumDist = [0];
+  let totalDist = 0;
+  for (let i = 1; i < allCoords.length; i++) {
+    totalDist += haversineMeters(allCoords[i - 1], allCoords[i]);
+    cumDist.push(totalDist);
+  }
+  const totalKm = (totalDist / 1000).toFixed(1);
+
+  const sampleAtDistance = (dist) => {
+    const clamped = Math.max(0, Math.min(totalDist, dist));
+    let idx = 0;
+    while (idx < cumDist.length - 2 && cumDist[idx + 1] < clamped) idx++;
+    const segLen = Math.max(0.001, cumDist[idx + 1] - cumDist[idx]);
+    const frac = (clamped - cumDist[idx]) / segLen;
+    const a = allCoords[idx];
+    const b = allCoords[idx + 1];
+    const pos = [a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac];
+    const heading = bearingDeg(a, b);
+    // Estimate corner sharpness to slow realistically at turns
+    const prev = allCoords[Math.max(0, idx - 1)];
+    const next = allCoords[Math.min(allCoords.length - 1, idx + 2)];
+    const b1 = bearingDeg(prev, a);
+    const b2 = bearingDeg(b, next);
+    let turn = Math.abs(b2 - b1);
+    if (turn > 180) turn = 360 - turn;
+    // Realistic urban Hyderabad speed (22–46 km/h)
+    const speedKmh = Math.round(Math.max(22, Math.min(46, 46 - turn * 0.42)));
+    return { pos, idx, heading, speedKmh };
+  };
+
   const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-bright').trim() || '#60a5fa';
   const ruleColor = getComputedStyle(document.documentElement).getPropertyValue('--bookend-muted').trim() || '#8f98a8';
 
@@ -2478,41 +2533,51 @@ footer {
     maxZoom: 19
   }).addTo(map);
 
-  // Full planned corridor (dashed)
+  // Full real planned route (dashed)
   L.polyline(allCoords, {
     color: ruleColor,
-    weight: 2,
+    weight: 2.2,
     opacity: 0.55,
-    dashArray: '5, 6'
+    dashArray: '5, 6',
+    lineJoin: 'round'
   }).addTo(map);
 
-  // Active covered route (signal blue)
-  let currentIdx = 3;
-  const coveredLine = L.polyline(allCoords.slice(0, currentIdx + 1), {
+  // Start ~38% into trip so covered + remaining route are both immediately visible
+  let distTraveled = totalDist * 0.38;
+  let initial = sampleAtDistance(distTraveled);
+
+  const coveredLine = L.polyline(allCoords.slice(0, initial.idx + 1).concat([initial.pos]), {
     color: accentColor,
-    weight: 2.5,
-    opacity: 0.95
+    weight: 3,
+    opacity: 0.96,
+    lineJoin: 'round'
   }).addTo(map);
 
-  // Start (Tolichowki) and destination (HITEC City) nodes
-  L.marker(route[0].pos, {
+  // Origin (Tolichowki Hub) & Destination (HITEC City)
+  L.marker(allCoords[0], {
     icon: L.divIcon({ className: '', html: '<div class="tp-node-dot"></div>', iconSize: [8, 8], iconAnchor: [4, 4] })
   }).bindTooltip('Tolichowki Hub', { direction: 'top', offset: [0, -6] }).addTo(map);
 
-  L.marker(route[route.length - 1].pos, {
+  L.marker(allCoords[allCoords.length - 1], {
     icon: L.divIcon({ className: '', html: '<div class="tp-node-dot dest"></div>', iconSize: [8, 8], iconAnchor: [4, 4] })
   }).bindTooltip('HITEC City', { direction: 'top', offset: [0, -6] }).addTo(map);
 
-  // Live vehicle marker
-  const vehicleMarker = L.marker(route[currentIdx].pos, {
-    icon: L.divIcon({
-      className: '',
-      html: '<div class="tp-vehicle-marker"><span class="core"></span></div>',
-      iconSize: [18, 18],
-      iconAnchor: [9, 9]
-    }),
+  // Directional heading marker (rotates accurately along road bearing)
+  const vehicleIcon = L.divIcon({
+    className: '',
+    html: `<div class="tp-vehicle-arrow" id="heroVehicleArrow" style="transform:rotate(${initial.heading.toFixed(1)}deg)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L20 20L12 15.8L4 20L12 2Z" fill="${accentColor}" stroke="#0a0c10" stroke-width="1.8" stroke-linejoin="round"/>
+      </svg>
+    </div>`,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12]
+  });
+
+  const vehicleMarker = L.marker(initial.pos, {
+    icon: vehicleIcon,
     zIndexOffset: 500
-  }).bindTooltip('VID-TRK-0014 · 42 km/h', { direction: 'top', offset: [0, -10] }).addTo(map);
+  }).bindTooltip(`VID-TRK-0014 · ${initial.speedKmh} km/h`, { direction: 'top', offset: [0, -12] }).addTo(map);
 
   map.fitBounds(L.latLngBounds(allCoords), { padding: [26, 26] });
 
@@ -2520,32 +2585,55 @@ footer {
   const locEl = document.getElementById('heroLocationLabel');
   const speedEl = document.getElementById('heroSpeed');
 
-  const updateHud = (pt) => {
-    if (coordsEl) coordsEl.textContent = `${pt.pos[0].toFixed(4)} N, ${pt.pos[1].toFixed(4)} E`;
-    if (locEl) locEl.textContent = pt.label;
-    if (speedEl) speedEl.textContent = `${pt.speed} km/h`;
-    vehicleMarker.setTooltipContent(`VID-TRK-0014 · ${pt.speed} km/h`);
+  let lastHudTime = 0;
+  const updateHud = (sample, now, force = false) => {
+    if (!force && now - lastHudTime < 220) return;
+    lastHudTime = now;
+    const kmDone = (distTraveled / 1000).toFixed(1);
+    if (coordsEl) coordsEl.textContent = `${sample.pos[0].toFixed(4)} N, ${sample.pos[1].toFixed(4)} E`;
+    if (locEl) locEl.textContent = `${kmDone} / ${totalKm} km`;
+    if (speedEl) speedEl.textContent = `${sample.speedKmh} km/h`;
+    vehicleMarker.setTooltipContent(`VID-TRK-0014 · ${sample.speedKmh} km/h`);
   };
-  updateHud(route[currentIdx]);
+  updateHud(initial, 0, true);
 
-  // Smooth waypoint progression (skipped if prefers-reduced-motion)
+  // Smooth 60fps road-following animation (paused under prefers-reduced-motion)
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let t = 0;
-    const stepMs = 3200;
-    setInterval(() => {
-      const from = route[currentIdx];
-      const nextIdx = (currentIdx + 1) % route.length;
-      const to = route[nextIdx];
-      t = 1;
-      currentIdx = nextIdx;
-      vehicleMarker.setLatLng(to.pos);
-      if (currentIdx === 0) {
-        coveredLine.setLatLngs([to.pos]);
-      } else {
-        coveredLine.setLatLngs(allCoords.slice(0, currentIdx + 1));
+    let lastTs = null;
+    // Slight time-compression (8x real speed) so motion along roads is clearly visible yet realistic
+    const TIME_SCALE = 8;
+    let pauseTimer = 0;
+
+    const tick = (ts) => {
+      if (lastTs === null) lastTs = ts;
+      const dtSec = Math.min(0.1, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (pauseTimer > 0) {
+        pauseTimer -= dtSec;
+        requestAnimationFrame(tick);
+        return;
       }
-      updateHud(to);
-    }, stepMs);
+
+      const cur = sampleAtDistance(distTraveled);
+      const speedMps = (cur.speedKmh * 1000) / 3600;
+      distTraveled += speedMps * dtSec * TIME_SCALE;
+
+      if (distTraveled >= totalDist) {
+        distTraveled = 0;
+        pauseTimer = 1.6; // brief realistic stop before next dispatch
+      }
+
+      const s = sampleAtDistance(distTraveled);
+      vehicleMarker.setLatLng(s.pos);
+      const arrowEl = document.getElementById('heroVehicleArrow');
+      if (arrowEl) arrowEl.style.transform = `rotate(${s.heading.toFixed(1)}deg)`;
+      coveredLine.setLatLngs(allCoords.slice(0, s.idx + 1).concat([s.pos]));
+      updateHud(s, ts);
+
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   }
 })();
 
