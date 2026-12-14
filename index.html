@@ -522,7 +522,11 @@ header.scrolled .mobile-menu a {
   inset: 0;
   z-index: 0;
   background: var(--bookend);
-  pointer-events: none;
+  cursor: grab;
+}
+
+.hero-bg-map:active {
+  cursor: grabbing;
 }
 
 .hero-bg-map .leaflet-tile-pane {
@@ -664,6 +668,10 @@ header.scrolled .mobile-menu a {
   display: none;
 }
 
+.hero > .wrap {
+  pointer-events: none;
+}
+
 .hero-layout {
   position: relative;
   z-index: 2;
@@ -672,6 +680,12 @@ header.scrolled .mobile-menu a {
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: var(--space-xl);
   align-items: center;
+  pointer-events: none;
+}
+
+.hero-text,
+.hero-hud {
+  pointer-events: auto;
 }
 
 .hero-text { max-width: 680px; }
@@ -1984,7 +1998,11 @@ footer {
 /* ===== RESPONSIVE ===== */
 @media (max-width: 1024px) {
   .wrap, .nav { padding-left: var(--space-lg); padding-right: var(--space-lg); }
-  .hero-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  .hero > .wrap {
+  pointer-events: none;
+}
+
+.hero-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .hero { min-height: auto; padding-top: 128px; }
   .section-head { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
   .ind-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2691,10 +2709,11 @@ footer {
   const map = L.map(mapEl, {
     zoomControl: false,
     scrollWheelZoom: false,
-    dragging: false,
-    doubleClickZoom: false,
+    dragging: true,
+    doubleClickZoom: true,
+    touchZoom: true,
     boxZoom: false,
-    keyboard: false,
+    keyboard: true,
     attributionControl: true
   });
 
@@ -2770,7 +2789,9 @@ footer {
   };
 
   focusArrow(false);
-  window.addEventListener('resize', () => focusArrow(false), { passive: true });
+  map.on('dragstart', () => { followArrow = false; });
+  map.on('zoomend', () => { currentZoom = map.getZoom(); });
+  window.addEventListener('resize', () => { if (followArrow) focusArrow(false); }, { passive: true });
 
   const zoomInBtn = document.getElementById('heroZoomIn');
   const zoomOutBtn = document.getElementById('heroZoomOut');
