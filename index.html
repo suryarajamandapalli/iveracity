@@ -650,7 +650,7 @@ header.scrolled .mobile-menu a {
 }
 
 .tp-map .leaflet-tile-pane {
-  filter: contrast(1.1) brightness(0.95) saturate(0.9);
+  filter: invert(100%) hue-rotate(180deg) brightness(0.86) contrast(0.96) saturate(0.45);
 }
 
 .tp-map .leaflet-control-zoom {
@@ -2473,9 +2473,8 @@ footer {
   L.control.zoom({ position: 'topright' }).addTo(map);
   map.attributionControl.setPrefix(false);
 
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OSM &copy; CARTO',
-    subdomains: 'abcd',
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap',
     maxZoom: 19
   }).addTo(map);
 
