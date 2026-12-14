@@ -129,6 +129,84 @@
   --track-fade-r: linear-gradient(270deg, var(--bookend) 0%, transparent 100%);
 }
 
+/* ===== PRELOADER (Crisp obsidian architectural intro) ===== */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--bookend);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  transition: opacity 420ms var(--ease-out), visibility 420ms var(--ease-out);
+}
+
+.preloader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preloader-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--bookend-ink);
+}
+
+.preloader-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius);
+  border: 1px solid var(--header-hero-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.preloader-name {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.preloader-track {
+  width: min(220px, 60vw);
+  height: 1px;
+  background: var(--bookend-rule);
+  position: relative;
+  overflow: hidden;
+}
+
+.preloader-bar {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-bright);
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: preloadFill 950ms var(--ease-out) forwards;
+}
+
+@keyframes preloadFill {
+  0% { transform: scaleX(0); }
+  55% { transform: scaleX(0.72); }
+  100% { transform: scaleX(1); }
+}
+
+.preloader-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--bookend-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader { display: none; }
+}
+
 /* ===== RESET & BASE ===== */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -2050,6 +2128,17 @@ footer {
 </style>
 </head>
 <body>
+<noscript><style>.preloader{display:none!important;}</style></noscript>
+<div class="preloader" id="preloader" role="status" aria-label="Loading I-Veracity">
+  <div class="preloader-brand">
+    <span class="preloader-mark" aria-hidden="true">
+      <svg class="icon"><use href="#ti-map-pin-bolt"></use></svg>
+    </span>
+    <span class="preloader-name">I-Veracity</span>
+  </div>
+  <div class="preloader-track" aria-hidden="true"><div class="preloader-bar"></div></div>
+  <span class="preloader-label">Initializing fleet telemetry…</span>
+</div>
 
 <svg style="display:none" aria-hidden="true">
 <defs>
@@ -2647,6 +2736,25 @@ footer {
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
+// ---- Preloader fade-out (never blocks longer than 1.2s) ----
+(function initPreloader() {
+  const preloader = document.getElementById('preloader');
+  if (!preloader) return;
+  let hidden = false;
+  const hide = () => {
+    if (hidden) return;
+    hidden = true;
+    preloader.classList.add('is-done');
+    setTimeout(() => preloader.remove(), 460);
+  };
+  const minDelay = new Promise((r) => setTimeout(r, 650));
+  const onLoad = document.readyState === 'complete'
+    ? Promise.resolve()
+    : new Promise((r) => window.addEventListener('load', r, { once: true }));
+  Promise.all([minDelay, onLoad]).then(hide);
+  setTimeout(hide, 1250);
+})();
+
 // ---- Hero real-life Hyderabad telemetry map (Leaflet + OSM + real OSRM road route) ----
 (function initHeroMap() {
   const mapEl = document.getElementById('heroMap');
