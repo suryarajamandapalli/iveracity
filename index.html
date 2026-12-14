@@ -2529,7 +2529,8 @@ if (contactForm) {
       });
 
       const result = await response.json().catch(() => ({}));
-      if (response.ok && result.success !== 'false') {
+      const isOk = response.ok && (result.success === true || result.success === 'true');
+      if (isOk) {
         contactStatus.className = 'form-status is-success';
         contactStatus.textContent = 'Thank you. Your inquiry has been sent to ceo@iveracity.in.';
         contactForm.reset();
@@ -2541,8 +2542,12 @@ if (contactForm) {
       const body = encodeURIComponent(
         `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nFleet size: ${fleetSize}\n\nMessage:\n${message}`
       );
+      const errMsg = String(err && err.message ? err.message : '');
+      const needsActivation = /activat/i.test(errMsg);
       contactStatus.className = 'form-status is-error';
-      contactStatus.innerHTML = `Could not send automatically. Email <a href="mailto:ceo@iveracity.in?subject=${subject}&body=${body}" style="text-decoration:underline;">ceo@iveracity.in</a> or call +91 99668 99347.`;
+      contactStatus.innerHTML = needsActivation
+        ? `Form activation pending in ceo@iveracity.in inbox (check spam). Or send via <a href="mailto:ceo@iveracity.in?subject=${subject}&body=${body}" style="text-decoration:underline;">email app</a>.`
+        : `Could not send automatically. Email <a href="mailto:ceo@iveracity.in?subject=${subject}&body=${body}" style="text-decoration:underline;">ceo@iveracity.in</a> or call +91 99668 99347.`;
     } finally {
       contactSubmit.disabled = false;
       contactSubmit.innerHTML = originalLabel;
