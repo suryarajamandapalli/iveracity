@@ -2109,10 +2109,41 @@ footer {
 @media (max-width: 640px) {
   .wrap, .nav { padding-left: var(--space-md); padding-right: var(--space-md); }
   .section { padding: var(--space-2xl) 0; }
-  .hero { padding: 108px 0 var(--space-xl); flex-direction: column; align-items: stretch; }
-  .hero-hud { position: relative; right: auto; bottom: auto; margin: var(--space-lg) var(--space-md) 0; max-width: calc(100% - 2 * var(--space-md)); }
-  .hero-hud .telemetry-panel { flex: 1; }
-  .tp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero {
+    min-height: 100svh;
+    padding: 84px 0 var(--space-lg);
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+  }
+  .hero-vignette {
+    background:
+      linear-gradient(180deg, oklch(9% 0.010 255 / 0.72) 0%, oklch(9% 0.010 255 / 0.08) 18%, oklch(9% 0.010 255 / 0.08) 38%, oklch(9% 0.010 255 / 0.86) 58%, oklch(9% 0.010 255 / 0.96) 100%);
+  }
+  .hero-layout {
+    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    padding-top: 30svh;
+  }
+  .hero-rule { margin-bottom: var(--space-md); }
+  .hero-text h1 { font-size: clamp(2rem, 9vw, 2.5rem); margin-bottom: var(--space-sm); }
+  .hero-lead { font-size: 0.95rem; margin-bottom: var(--space-md); }
+  .hero-actions { gap: var(--space-xs); }
+  .hero-hud {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    margin: var(--space-md) var(--space-md) 0;
+    max-width: calc(100% - 2 * var(--space-md));
+    z-index: 5;
+  }
+  .hero-hud .telemetry-panel { flex: 1; padding: 10px 12px; }
+  .tp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .tp-cell dt { font-size: 0.65rem; }
+  .tp-cell dd { font-size: 0.78rem; }
   .ind-grid, .param-grid, .flow-row, .stats-grid, .case-metrics, .rail-specs, .dash-summary {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2891,7 +2922,8 @@ footer {
     const pt = map.project(latlng, zoom);
     const isDesktop = window.innerWidth >= 1024;
     const offsetX = isDesktop ? Math.round(window.innerWidth * 0.22) : 0;
-    const offsetY = isDesktop ? 36 : 70;
+    // On mobile, push map center DOWN so the moving arrow rides clearly in the upper sky above the text
+    const offsetY = isDesktop ? 36 : Math.round(window.innerHeight * 0.24);
     return map.unproject([pt.x - offsetX, pt.y + offsetY], zoom);
   };
 
