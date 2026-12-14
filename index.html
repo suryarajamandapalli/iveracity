@@ -1639,21 +1639,51 @@ header.scrolled .mobile-menu a {
 
 .form-foot {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-md);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
   padding-top: var(--space-xs);
 }
 
 .form-status {
+  width: 100%;
   min-height: 1lh;
   font-size: var(--text-sm);
+  line-height: 1.5;
   color: var(--ink-2);
+  display: none;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius);
+  border: 1px solid transparent;
 }
 
-.form-status.is-success { color: var(--status-ok); }
-.form-status.is-error { color: var(--status-danger); }
+.form-status.is-visible {
+  display: block;
+}
+
+.form-status.is-success {
+  color: var(--status-ok);
+  background: var(--status-ok-bg);
+  border-color: oklch(46% 0.13 155 / 0.30);
+}
+
+.form-status.is-warn {
+  color: var(--status-warn);
+  background: var(--status-warn-bg);
+  border-color: oklch(52% 0.14 68 / 0.35);
+}
+
+.form-status.is-error {
+  color: var(--status-danger);
+  background: var(--status-danger-bg);
+  border-color: oklch(50% 0.18 22 / 0.30);
+}
+
+.form-status a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 
 .contact-form .btn[disabled] {
   opacity: 0.55;
@@ -2832,8 +2862,8 @@ if (contactForm) {
 
     if (!contactForm.checkValidity()) {
       const firstInvalid = contactForm.querySelector(':invalid');
-      contactStatus.className = 'form-status is-error';
-      contactStatus.textContent = 'Please complete all required fields before sending.';
+      contactStatus.className = 'form-status is-visible is-error';
+      contactStatus.textContent = 'Please complete all required fields with a valid email address before sending.';
       if (firstInvalid) firstInvalid.focus();
       return;
     }
@@ -2872,8 +2902,8 @@ if (contactForm) {
       const result = await response.json().catch(() => ({}));
       const isOk = response.ok && (result.success === true || result.success === 'true');
       if (isOk) {
-        contactStatus.className = 'form-status is-success';
-        contactStatus.textContent = 'Thank you. Your inquiry has been sent to ceo@iveracity.in.';
+        contactStatus.className = 'form-status is-visible is-success';
+        contactStatus.innerHTML = '<strong>Inquiry sent.</strong> Thank you for reaching out — we have delivered your message to ceo@iveracity.in and will reply shortly.';
         contactForm.reset();
       } else {
         throw new Error(result.message || 'Submission failed');
@@ -2885,10 +2915,12 @@ if (contactForm) {
       );
       const errMsg = String(err && err.message ? err.message : '');
       const needsActivation = /activat/i.test(errMsg);
-      contactStatus.className = 'form-status is-error';
+      contactStatus.className = needsActivation
+        ? 'form-status is-visible is-warn'
+        : 'form-status is-visible is-error';
       contactStatus.innerHTML = needsActivation
-        ? `Form activation pending in ceo@iveracity.in inbox (check spam). Or send via <a href="mailto:ceo@iveracity.in?subject=${subject}&body=${body}" style="text-decoration:underline;">email app</a>.`
-        : `Could not send automatically. Email <a href="mailto:ceo@iveracity.in?subject=${subject}&body=${body}" style="text-decoration:underline;">ceo@iveracity.in</a> or call +91 99668 99347.`;
+        ? `<strong>One-time activation pending.</strong> Open <strong>ceo@iveracity.in</strong> (check Spam/Junk) and click the <em>Activate Form</em> link from FormSubmit. Meanwhile, you can <a href="mailto:ceo@iveracity.in?subject=${subject}&body=${body}">send via email app</a>.`
+        : `<strong>Could not send automatically.</strong> Please email <a href="mailto:ceo@iveracity.in?subject=${subject}&body=${body}">ceo@iveracity.in</a> or call +91 99668 99347.`;
     } finally {
       contactSubmit.disabled = false;
       contactSubmit.innerHTML = originalLabel;
