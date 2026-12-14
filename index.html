@@ -32,6 +32,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
 /* Hallmark · v2.0.0 · redesign: full · theme: custom (rayden-inspired industrial editorial) · posture: restrained · hero: Stage (dark bookend) */
 /* Critique · replaced AI navy-teal gradients, glowing eyebrow dots, italic accented heading, rounded card soup, and fake browser chrome with crisp 2px architectural geometry, hairline-ruled porcelain canvas, light-weight Outfit display scale, obsidian bookends, and a live telemetry panel. */
@@ -633,7 +634,7 @@ header.scrolled .mobile-menu a {
 
 .tp-map {
   position: relative;
-  height: 158px;
+  height: 248px;
   background: var(--bookend);
   border: 1px solid var(--bookend-rule);
   border-radius: var(--radius);
@@ -641,19 +642,126 @@ header.scrolled .mobile-menu a {
   overflow: hidden;
 }
 
-.tp-map svg {
+.tp-map-canvas {
   width: 100%;
   height: 100%;
-  display: block;
+  background: var(--bookend);
+  z-index: 1;
+}
+
+.tp-map .leaflet-tile-pane {
+  filter: contrast(1.1) brightness(0.95) saturate(0.9);
+}
+
+.tp-map .leaflet-control-zoom {
+  border: 1px solid var(--bookend-rule);
+  border-radius: var(--radius);
+  box-shadow: none;
+  margin: 10px 10px 0 0;
+}
+
+.tp-map .leaflet-control-zoom a {
+  width: 26px;
+  height: 26px;
+  line-height: 24px;
+  font-size: 14px;
+  background: oklch(12% 0.012 255 / 0.88);
+  color: var(--bookend-ink-2);
+  border-bottom-color: var(--bookend-rule);
+  backdrop-filter: blur(6px);
+}
+
+.tp-map .leaflet-control-zoom a:hover {
+  background: var(--bookend-3);
+  color: var(--bookend-ink);
+}
+
+.tp-map .leaflet-control-attribution {
+  background: oklch(10.5% 0.010 255 / 0.78);
+  color: var(--bookend-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 2px 6px;
+  backdrop-filter: blur(4px);
+}
+
+.tp-map .leaflet-control-attribution a {
+  color: var(--bookend-ink-2);
+}
+
+.tp-map-overlay {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 400;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+  background: oklch(10.5% 0.010 255 / 0.86);
+  border: 1px solid var(--bookend-rule);
+  backdrop-filter: blur(6px);
 }
 
 .tp-coords {
-  position: absolute;
-  left: var(--space-sm);
-  bottom: var(--space-xs);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--bookend-muted);
+  font-size: 0.72rem;
+  color: var(--bookend-ink-2);
+}
+
+.tp-hub-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--accent-bright);
+  border-left: 1px solid var(--bookend-rule);
+  padding-left: 8px;
+}
+
+.tp-vehicle-marker {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tp-vehicle-marker .core {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-bright);
+  border: 2px solid var(--bookend);
+  box-shadow: 0 0 0 4px oklch(72% 0.135 250 / 0.28);
+}
+
+.tp-node-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bookend);
+  border: 2px solid var(--bookend-muted);
+}
+
+.tp-node-dot.dest {
+  border-color: var(--status-ok-dark);
+}
+
+.tp-map .leaflet-tooltip {
+  background: oklch(12% 0.012 255 / 0.94);
+  color: var(--bookend-ink);
+  border: 1px solid var(--bookend-rule);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 7px;
+  box-shadow: none;
+}
+
+.tp-map .leaflet-tooltip-top::before {
+  border-top-color: var(--bookend-rule);
 }
 
 .tp-grid {
@@ -1842,24 +1950,16 @@ footer {
             <span class="tp-status">Live</span>
           </div>
 
-          <div class="tp-map" aria-hidden="true">
-            <svg viewBox="0 0 420 158" fill="none" preserveAspectRatio="xMidYMid slice">
-              <g stroke="currentColor" stroke-opacity="0.10" stroke-width="1">
-                <path d="M0 32 H420 M0 64 H420 M0 96 H420 M0 128 H420"/>
-                <path d="M60 0 V158 M120 0 V158 M180 0 V158 M240 0 V158 M300 0 V158 M360 0 V158"/>
-              </g>
-              <path d="M28 106 L104 82 L168 90 L240 50 L300 58 L368 30" stroke="var(--bookend-rule)" stroke-width="2" stroke-dasharray="4 4"/>
-              <path d="M28 106 L104 82 L168 90 L240 50" stroke="var(--accent-bright)" stroke-width="2"/>
-              <circle cx="28" cy="106" r="3" fill="var(--bookend-muted)"/>
-              <circle cx="240" cy="50" r="10" stroke="var(--accent-bright)" stroke-opacity="0.35" stroke-width="1.5"/>
-              <circle cx="240" cy="50" r="4" fill="var(--accent-bright)"/>
-              <circle cx="368" cy="30" r="3" stroke="var(--bookend-muted)" stroke-width="1.5"/>
-            </svg>
-            <div class="tp-coords">17.3850 N, 78.4867 E</div>
+          <div class="tp-map">
+            <div id="heroMap" class="tp-map-canvas" role="region" aria-label="Interactive live fleet map of Hyderabad"></div>
+            <div class="tp-map-overlay">
+              <span class="tp-coords" id="heroCoords">17.4126 N, 78.4480 E</span>
+              <span class="tp-hub-tag" id="heroLocationLabel">Banjara Hills</span>
+            </div>
           </div>
 
           <dl class="tp-grid">
-            <div class="tp-cell"><dt>Speed</dt><dd>42 km/h</dd></div>
+            <div class="tp-cell"><dt>Speed</dt><dd id="heroSpeed">42 km/h</dd></div>
             <div class="tp-cell"><dt>Fuel</dt><dd class="ok">78%</dd></div>
             <div class="tp-cell"><dt>Engine</dt><dd class="ok">Normal</dd></div>
             <div class="tp-cell"><dt>Tyre PSI</dt><dd class="warn">Low: T3</dd></div>
@@ -2342,7 +2442,114 @@ footer {
   </div>
 </footer>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
+// ---- Hero real-life Hyderabad telemetry map (Leaflet + CARTO Dark Matter) ----
+(function initHeroMap() {
+  const mapEl = document.getElementById('heroMap');
+  if (!mapEl || typeof L === 'undefined') return;
+
+  const route = [
+    { pos: [17.3984, 78.4148], label: 'Tolichowki Hub', speed: 24 },
+    { pos: [17.3951, 78.4352], label: 'Mehdipatnam', speed: 38 },
+    { pos: [17.4055, 78.4452], label: 'Masab Tank', speed: 41 },
+    { pos: [17.4126, 78.4480], label: 'Banjara Hills', speed: 42 },
+    { pos: [17.4239, 78.4375], label: 'Road No. 12', speed: 47 },
+    { pos: [17.4319, 78.4071], label: 'Jubilee Hills', speed: 44 },
+    { pos: [17.4483, 78.3915], label: 'HITEC City', speed: 32 }
+  ];
+
+  const allCoords = route.map((r) => r.pos);
+  const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-bright').trim() || '#60a5fa';
+  const ruleColor = getComputedStyle(document.documentElement).getPropertyValue('--bookend-muted').trim() || '#8f98a8';
+
+  const map = L.map(mapEl, {
+    zoomControl: false,
+    scrollWheelZoom: false,
+    dragging: true,
+    attributionControl: true
+  });
+
+  L.control.zoom({ position: 'topright' }).addTo(map);
+  map.attributionControl.setPrefix(false);
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OSM &copy; CARTO',
+    subdomains: 'abcd',
+    maxZoom: 19
+  }).addTo(map);
+
+  // Full planned corridor (dashed)
+  L.polyline(allCoords, {
+    color: ruleColor,
+    weight: 2,
+    opacity: 0.55,
+    dashArray: '5, 6'
+  }).addTo(map);
+
+  // Active covered route (signal blue)
+  let currentIdx = 3;
+  const coveredLine = L.polyline(allCoords.slice(0, currentIdx + 1), {
+    color: accentColor,
+    weight: 2.5,
+    opacity: 0.95
+  }).addTo(map);
+
+  // Start (Tolichowki) and destination (HITEC City) nodes
+  L.marker(route[0].pos, {
+    icon: L.divIcon({ className: '', html: '<div class="tp-node-dot"></div>', iconSize: [8, 8], iconAnchor: [4, 4] })
+  }).bindTooltip('Tolichowki Hub', { direction: 'top', offset: [0, -6] }).addTo(map);
+
+  L.marker(route[route.length - 1].pos, {
+    icon: L.divIcon({ className: '', html: '<div class="tp-node-dot dest"></div>', iconSize: [8, 8], iconAnchor: [4, 4] })
+  }).bindTooltip('HITEC City', { direction: 'top', offset: [0, -6] }).addTo(map);
+
+  // Live vehicle marker
+  const vehicleMarker = L.marker(route[currentIdx].pos, {
+    icon: L.divIcon({
+      className: '',
+      html: '<div class="tp-vehicle-marker"><span class="core"></span></div>',
+      iconSize: [18, 18],
+      iconAnchor: [9, 9]
+    }),
+    zIndexOffset: 500
+  }).bindTooltip('VID-TRK-0014 · 42 km/h', { direction: 'top', offset: [0, -10] }).addTo(map);
+
+  map.fitBounds(L.latLngBounds(allCoords), { padding: [26, 26] });
+
+  const coordsEl = document.getElementById('heroCoords');
+  const locEl = document.getElementById('heroLocationLabel');
+  const speedEl = document.getElementById('heroSpeed');
+
+  const updateHud = (pt) => {
+    if (coordsEl) coordsEl.textContent = `${pt.pos[0].toFixed(4)} N, ${pt.pos[1].toFixed(4)} E`;
+    if (locEl) locEl.textContent = pt.label;
+    if (speedEl) speedEl.textContent = `${pt.speed} km/h`;
+    vehicleMarker.setTooltipContent(`VID-TRK-0014 · ${pt.speed} km/h`);
+  };
+  updateHud(route[currentIdx]);
+
+  // Smooth waypoint progression (skipped if prefers-reduced-motion)
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let t = 0;
+    const stepMs = 3200;
+    setInterval(() => {
+      const from = route[currentIdx];
+      const nextIdx = (currentIdx + 1) % route.length;
+      const to = route[nextIdx];
+      t = 1;
+      currentIdx = nextIdx;
+      vehicleMarker.setLatLng(to.pos);
+      if (currentIdx === 0) {
+        coveredLine.setLatLngs([to.pos]);
+      } else {
+        coveredLine.setLatLngs(allCoords.slice(0, currentIdx + 1));
+      }
+      updateHud(to);
+    }, stepMs);
+  }
+})();
+
 // ---- Header adaptation on scroll (Rayden two-state header) ----
 const header = document.getElementById('siteHeader');
 const syncHeader = () => {
