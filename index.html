@@ -526,7 +526,7 @@ header.scrolled .mobile-menu a {
 }
 
 .hero-bg-map .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(0.76) contrast(1.06) saturate(0.45);
+  filter: invert(100%) hue-rotate(180deg) brightness(0.96) contrast(1.08) saturate(0.55);
 }
 
 .hero-bg-map .leaflet-control-attribution {
@@ -547,8 +547,49 @@ header.scrolled .mobile-menu a {
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, oklch(9% 0.010 255 / 0.94) 0%, oklch(9% 0.010 255 / 0.80) 36%, oklch(9% 0.010 255 / 0.30) 68%, oklch(9% 0.010 255 / 0.24) 100%),
-    linear-gradient(180deg, oklch(9% 0.010 255 / 0.80) 0%, oklch(9% 0.010 255 / 0.08) 28%, oklch(9% 0.010 255 / 0.14) 72%, oklch(9% 0.010 255 / 0.90) 100%);
+    linear-gradient(90deg, oklch(9% 0.010 255 / 0.88) 0%, oklch(9% 0.010 255 / 0.66) 36%, oklch(9% 0.010 255 / 0.16) 66%, oklch(9% 0.010 255 / 0.10) 100%),
+    linear-gradient(180deg, oklch(9% 0.010 255 / 0.68) 0%, oklch(9% 0.010 255 / 0.04) 26%, oklch(9% 0.010 255 / 0.08) 76%, oklch(9% 0.010 255 / 0.82) 100%);
+}
+
+.hero-map-zoom {
+  position: absolute;
+  right: var(--space-lg);
+  top: 100px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid oklch(100% 0 0 / 0.18);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: oklch(11% 0.012 255 / 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.hero-map-zoom button {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-bottom: 1px solid oklch(100% 0 0 / 0.12);
+  background: transparent;
+  color: var(--bookend-ink);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+
+.hero-map-zoom button:last-child {
+  border-bottom: none;
+}
+
+.hero-map-zoom button:hover {
+  background: var(--bookend-3);
+  color: var(--accent-bright);
 }
 
 .hero-grid-overlay {
@@ -2006,6 +2047,10 @@ footer {
   <section class="hero">
     <div id="heroMap" class="hero-bg-map" aria-hidden="true"></div>
     <div class="hero-vignette" aria-hidden="true"></div>
+    <div class="hero-map-zoom" aria-label="Map zoom controls">
+      <button type="button" id="heroZoomIn" aria-label="Zoom in map">+</button>
+      <button type="button" id="heroZoomOut" aria-label="Zoom out map">−</button>
+    </div>
     <div class="wrap">
       <div class="hero-layout">
         <div class="hero-text">
@@ -2657,6 +2702,11 @@ footer {
   };
   fitRouteRight();
   window.addEventListener('resize', fitRouteRight, { passive: true });
+
+  const zoomInBtn = document.getElementById('heroZoomIn');
+  const zoomOutBtn = document.getElementById('heroZoomOut');
+  if (zoomInBtn) zoomInBtn.addEventListener('click', () => map.zoomIn());
+  if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => map.zoomOut());
 
   const coordsEl = document.getElementById('heroCoords');
   const locEl = document.getElementById('heroLocationLabel');
