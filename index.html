@@ -558,10 +558,11 @@ header.scrolled .mobile-menu a {
 .hero-layout {
   position: relative;
   z-index: 2;
+  min-height: calc(100svh - 140px);
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: var(--space-2xl);
-  align-items: end;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: var(--space-xl);
+  align-items: center;
 }
 
 .hero-text { max-width: 680px; }
@@ -598,15 +599,18 @@ header.scrolled .mobile-menu a {
   gap: var(--space-sm);
 }
 
-/* Signature live telemetry HUD floating over full-bleed map */
+/* Signature compact live telemetry strip pinned bottom-right */
 .telemetry-panel {
-  background: oklch(11.5% 0.012 255 / 0.78);
+  background: oklch(11% 0.012 255 / 0.80);
   border: 1px solid oklch(100% 0 0 / 0.14);
   border-radius: var(--radius);
-  padding: var(--space-lg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  padding: var(--space-sm) var(--space-md);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   align-self: end;
+  justify-self: end;
+  width: 100%;
+  max-width: 480px;
 }
 
 .tp-coords-row {
@@ -614,19 +618,17 @@ header.scrolled .mobile-menu a {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
-  padding: var(--space-sm) 0;
+  padding-bottom: var(--space-xs);
   border-bottom: 1px solid oklch(100% 0 0 / 0.10);
-  margin-bottom: var(--space-md);
+  margin-bottom: var(--space-xs);
 }
 
 .tp-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-md);
-  padding-bottom: var(--space-md);
-  border-bottom: 1px solid var(--bookend-rule);
-  margin-bottom: var(--space-md);
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
 }
 
 .tp-unit {
@@ -768,13 +770,13 @@ header.scrolled .mobile-menu a {
 }
 
 .tp-vehicle-arrow {
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
   transform-origin: center center;
-  filter: drop-shadow(0 2px 6px oklch(10% 0.01 255 / 0.85));
+  filter: drop-shadow(0 0 10px oklch(72% 0.16 250 / 0.85)) drop-shadow(0 2px 4px oklch(5% 0.01 255 / 0.9));
 }
 
 .tp-vehicle-marker .core {
@@ -817,8 +819,6 @@ header.scrolled .mobile-menu a {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-sm);
-  padding-top: var(--space-md);
-  border-top: 1px solid var(--bookend-rule);
 }
 
 .tp-cell dt {
@@ -2605,9 +2605,9 @@ footer {
   // Full real planned route (dashed)
   L.polyline(allCoords, {
     color: ruleColor,
-    weight: 2.2,
-    opacity: 0.55,
-    dashArray: '5, 6',
+    weight: 2.5,
+    opacity: 0.75,
+    dashArray: '6, 7',
     lineJoin: 'round'
   }).addTo(map);
 
@@ -2617,8 +2617,8 @@ footer {
 
   const coveredLine = L.polyline(allCoords.slice(0, initial.idx + 1).concat([initial.pos]), {
     color: accentColor,
-    weight: 3,
-    opacity: 0.96,
+    weight: 4,
+    opacity: 1,
     lineJoin: 'round'
   }).addTo(map);
 
@@ -2635,24 +2635,24 @@ footer {
   const vehicleIcon = L.divIcon({
     className: '',
     html: `<div class="tp-vehicle-arrow" id="heroVehicleArrow" style="transform:rotate(${initial.heading.toFixed(1)}deg)">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <path d="M12 2L20 20L12 15.8L4 20L12 2Z" fill="${accentColor}" stroke="#0a0c10" stroke-width="1.8" stroke-linejoin="round"/>
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+        <path d="M12 1.5L20.5 20.5L12 16L3.5 20.5L12 1.5Z" fill="${accentColor}" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
       </svg>
     </div>`,
-    iconSize: [24, 24],
-    iconAnchor: [12, 12]
+    iconSize: [30, 30],
+    iconAnchor: [15, 15]
   });
 
   const vehicleMarker = L.marker(initial.pos, {
     icon: vehicleIcon,
-    zIndexOffset: 500
-  }).bindTooltip(`VID-TRK-0014 · ${initial.speedKmh} km/h`, { direction: 'top', offset: [0, -12] }).addTo(map);
+    zIndexOffset: 900
+  }).bindTooltip(`VID-TRK-0014 · ${initial.speedKmh} km/h`, { direction: 'top', offset: [0, -14] }).addTo(map);
 
   const fitRouteRight = () => {
     const isDesktop = window.innerWidth >= 1024;
     map.fitBounds(L.latLngBounds(allCoords), {
-      paddingTopLeft: isDesktop ? [Math.round(window.innerWidth * 0.44), 100] : [32, 90],
-      paddingBottomRight: isDesktop ? [60, 210] : [32, 220]
+      paddingTopLeft: isDesktop ? [Math.round(window.innerWidth * 0.50), 96] : [36, 92],
+      paddingBottomRight: isDesktop ? [64, 175] : [36, 190]
     });
   };
   fitRouteRight();
