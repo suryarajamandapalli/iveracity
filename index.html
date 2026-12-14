@@ -481,13 +481,14 @@ header.scrolled .mobile-menu a {
 /* ===== HERO (Dark Architectural Bookend) ===== */
 .hero {
   position: relative;
-  min-height: min(100svh, 800px);
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   background-color: var(--bookend);
   background-image: var(--hero-scrim-1), var(--hero-scrim-2);
   color: var(--bookend-ink);
-  padding: 120px 0 var(--space-2xl);
+  padding: 112px 0 var(--space-2xl);
   overflow: hidden;
 }
 
@@ -509,7 +510,7 @@ header.scrolled .mobile-menu a {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: var(--space-2xl);
-  align-items: end;
+  align-items: center;
 }
 
 .hero-text { max-width: 680px; }
@@ -1691,12 +1692,12 @@ footer {
                 <path d="M0 32 H420 M0 64 H420 M0 96 H420 M0 128 H420"/>
                 <path d="M60 0 V158 M120 0 V158 M180 0 V158 M240 0 V158 M300 0 V158 M360 0 V158"/>
               </g>
-              <path d="M24 128 L102 104 L166 112 L238 66 L296 72 L352 44" stroke="var(--bookend-rule)" stroke-width="2" stroke-dasharray="4 4"/>
-              <path d="M24 128 L102 104 L166 112 L238 66" stroke="var(--accent-bright)" stroke-width="2"/>
-              <circle cx="24" cy="128" r="3" fill="var(--bookend-muted)"/>
-              <circle cx="238" cy="66" r="10" stroke="var(--accent-bright)" stroke-opacity="0.35" stroke-width="1.5"/>
-              <circle cx="238" cy="66" r="4" fill="var(--accent-bright)"/>
-              <circle cx="352" cy="44" r="3" stroke="var(--bookend-muted)" stroke-width="1.5"/>
+              <path d="M28 106 L104 82 L168 90 L240 50 L300 58 L368 30" stroke="var(--bookend-rule)" stroke-width="2" stroke-dasharray="4 4"/>
+              <path d="M28 106 L104 82 L168 90 L240 50" stroke="var(--accent-bright)" stroke-width="2"/>
+              <circle cx="28" cy="106" r="3" fill="var(--bookend-muted)"/>
+              <circle cx="240" cy="50" r="10" stroke="var(--accent-bright)" stroke-opacity="0.35" stroke-width="1.5"/>
+              <circle cx="240" cy="50" r="4" fill="var(--accent-bright)"/>
+              <circle cx="368" cy="30" r="3" stroke="var(--bookend-muted)" stroke-width="1.5"/>
             </svg>
             <div class="tp-coords">17.3850 N, 78.4867 E</div>
           </div>
